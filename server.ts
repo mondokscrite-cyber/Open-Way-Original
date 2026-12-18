@@ -13,16 +13,36 @@ import { spawn } from 'child_process';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import type {
+  DeliveryInstructionId,
+  GeminiTtsModel,
+  GeminiTtsVoice,
   Project,
   Scene,
   ScriptureReference,
   StoryBrief,
   StoryDocument,
   VisualBeat,
+  VoicePersonality,
 } from './src/types/studio';
 import { recalculateTimeline } from './src/engine/timeline';
 import { auditStoryTheology, validateScriptureReference } from './src/engine/scripture';
-import { STYLE_PRESETS, VOICE_PERSONALITIES } from './src/data/assetLibrary';
+import {
+  STYLE_PRESETS,
+  TTS_LANGUAGES,
+  TTS_MODELS,
+  VOICE_PERSONALITIES,
+} from './src/data/assetLibrary';
+import {
+  buildDeliveryStylePrompt,
+  detectMultiSpeakerLines,
+  formatScriptureReferenceForSpeech,
+} from './src/engine/narration';
+import {
+  ensureValidWavBytes,
+  normalizeWavPeakBytes,
+  parseWavHeader,
+  trimWavSilenceBytes,
+} from './src/engine/wavUtils';
 
 const PORT = 3000;
 
@@ -388,6 +408,10 @@ function sanitizeGeneratedScene(raw: any, index: number): Scene {
     };
   });
 
+  const caption = (raw.onScreenHeadline || '').toUpperCase();
+  const narration = raw.narrationSegment || '';
+  const bibleRef = raw.bibleReference || undefined;
+
   return {
     id: sceneId,
     sceneOrder: index + 1,
@@ -401,9 +425,15 @@ function sanitizeGeneratedScene(raw: any, index: number): Scene {
     startFrame: 0,
     endFrame: 0,
     durationFrames: 0,
-    narrationSegment: raw.narrationSegment || '',
-    onScreenHeadline: (raw.onScreenHeadline || '').toUpperCase(),
-    bibleReference: raw.bibleReference || undefined,
+    narrationSegment: narration,
+    onScreenHeadline: caption,
+    bibleReference: bibleRef,
+    captionText: caption,
+    narrationText: narration,
+    scriptureReference: bibleRef,
+    spokenScriptureText: bibleRef ? formatScriptureReferenceForSpeech(bibleRef) : undefined,
+    narrationStartOffsetSec: 0.35,
+    narrationTailPauseSec: 0.45,
     visualDescription: raw.visualDescription || '',
     metaphor,
     cameraMovement: raw.cameraMovement || 'slow_push_in',
@@ -440,9 +470,13 @@ function extractGeminiError(err: unknown): { status: number; message: string } {
     };
   }
   if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
+    const retryMatch = msg.match(/retry in ([0-9hms.]+)/i);
+    const tierHint = msg.toLowerCase().includes('free tier')
+      ? ' Free Tier daily limit reached — upgrade to a paid tier, switch speech model, or upload/record audio.'
+      : ' Please retry shortly or check Settings > Secrets.';
     return {
       status: 429,
-      message: 'Gemini API rate/quota limit reached. Please retry shortly or check Settings > Secrets.',
+      message: `Gemini speech/AI rate limit reached${retryMatch ? ` (retry in ${retryMatch[1]})` : ''}.${tierHint}`,
     };
   }
   return { status: e?.status && e.status >= 400 ? e.status : 500, message: msg };
@@ -499,12 +533,318 @@ function runFfmpeg(args: string[]): Promise<void> {
   });
 }
 
+// ============================================================================
+// Security, Owner Access Control, Rate Limiting, Timeouts & Usage Ledger
+// ============================================================================
+
+const SESSION_SIGNING_SECRET =
+  process.env.STUDIO_SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+
+let claimedPasscodeRecord: { salt: string; hashHex: string } | null = null;
+
+const VALID_TTS_VOICES = new Set<GeminiTtsVoice>(['Charon', 'Kore', 'Puck', 'Fenrir', 'Zephyr']);
+const VALID_TTS_MODELS = new Set<GeminiTtsModel>([
+  'gemini-3.8-flash-tts',
+  'gemini-3.8-flash-lite-tts',
+]);
+const VALID_LANGUAGES = new Set(TTS_LANGUAGES.map((l) => l.code));
+
+const DAILY_TTS_CHAR_LIMIT = Math.max(
+  1000,
+  parseInt(process.env.DAILY_TTS_CHAR_LIMIT || '50000', 10) || 50000
+);
+let usageDateKey = new Date().toISOString().slice(0, 10);
+let dailyTtsCharsUsed = 0;
+
+function resetDailyBudgetIfNewDay(): void {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== usageDateKey) {
+    usageDateKey = today;
+    dailyTtsCharsUsed = 0;
+  }
+}
+
+function getClientIp(req: express.Request): string {
+  return (req.ip || req.socket.remoteAddress || 'unknown').toString();
+}
+
+function hashIp(ip: string): string {
+  return crypto.createHash('sha256').update(ip).digest('hex').slice(0, 12);
+}
+
+function isSharedPublishedRequest(req: express.Request): boolean {
+  const host = (req.get('x-forwarded-host') || req.get('host') || '').toLowerCase();
+  return host.includes('ais-pre-');
+}
+
+function isLocalDevRequest(req: express.Request): boolean {
+  if (isSharedPublishedRequest(req)) return false;
+  const host = (req.get('x-forwarded-host') || req.get('host') || '').toLowerCase();
+  const ip = getClientIp(req);
+  return (
+    host.includes('localhost') ||
+    host.includes('127.0.0.1') ||
+    host.includes('ais-dev-') ||
+    ip === '127.0.0.1' ||
+    ip === '::1' ||
+    ip === '::ffff:127.0.0.1'
+  );
+}
+
+function getOwnerProtectionMode():
+  | 'env_passcode'
+  | 'claimed_passcode'
+  | 'claim_required'
+  | 'local_dev_open' {
+  if (process.env.STUDIO_OWNER_PASSCODE?.trim()) return 'env_passcode';
+  if (claimedPasscodeRecord) return 'claimed_passcode';
+  return 'local_dev_open';
+}
+
+function verifyOwnerPasscode(candidate: string): boolean {
+  const envPass = process.env.STUDIO_OWNER_PASSCODE?.trim();
+  if (envPass) {
+    const a = crypto.createHash('sha256').update(candidate).digest();
+    const b = crypto.createHash('sha256').update(envPass).digest();
+    return crypto.timingSafeEqual(a, b);
+  }
+  if (claimedPasscodeRecord) {
+    const derived = crypto.scryptSync(candidate, claimedPasscodeRecord.salt, 64);
+    const stored = Buffer.from(claimedPasscodeRecord.hashHex, 'hex');
+    return derived.length === stored.length && crypto.timingSafeEqual(derived, stored);
+  }
+  return false;
+}
+
+function issueBearerToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      role: 'owner',
+      iat: Date.now(),
+      exp: Date.now() + 12 * 60 * 60 * 1000,
+    })
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SIGNING_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyBearerToken(authHeader?: string): boolean {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  const token = authHeader.slice(7).trim();
+  const dotIdx = token.indexOf('.');
+  if (dotIdx <= 0) return false;
+  const payload = token.slice(0, dotIdx);
+  const sig = token.slice(dotIdx + 1);
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SIGNING_SECRET)
+    .update(payload)
+    .digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      exp?: number;
+      role?: string;
+    };
+    return decoded.role === 'owner' && typeof decoded.exp === 'number' && decoded.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+interface RateBucket {
+  hits: number[];
+}
+
+function createSlidingRateLimiter(windowMs: number, maxHits: number, label: string) {
+  const buckets = new Map<string, RateBucket>();
+
+  return {
+    getRemaining(ip: string): number {
+      const now = Date.now();
+      const bucket = buckets.get(ip);
+      if (!bucket) return maxHits;
+      bucket.hits = bucket.hits.filter((t) => now - t < windowMs);
+      return Math.max(0, maxHits - bucket.hits.length);
+    },
+    middleware(req: express.Request, res: express.Response, next: express.NextFunction) {
+      const ip = getClientIp(req);
+      const now = Date.now();
+      const bucket = buckets.get(ip) ?? { hits: [] };
+      bucket.hits = bucket.hits.filter((t) => now - t < windowMs);
+      if (bucket.hits.length >= maxHits) {
+        const retrySec = Math.max(1, Math.ceil((windowMs - (now - bucket.hits[0])) / 1000));
+        res.setHeader('Retry-After', String(retrySec));
+        return res.status(429).json({
+          error: `${label} rate limit exceeded (${maxHits} requests per ${Math.round(windowMs / 60000)} minutes). Retry in ${retrySec}s.`,
+        });
+      }
+      bucket.hits.push(now);
+      buckets.set(ip, bucket);
+      return next();
+    },
+  };
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, timeoutMessage: string): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          const err = new Error(timeoutMessage) as Error & { status?: number };
+          err.status = 504;
+          reject(err);
+        }, ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function logAiUsage(entry: {
+  route: string;
+  model: string;
+  chars?: number;
+  durationMs: number;
+  status: number;
+  ip: string;
+  note?: string;
+}): void {
+  console.info(
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      event: 'ai_usage',
+      route: entry.route,
+      model: entry.model,
+      chars: entry.chars ?? 0,
+      durationMs: entry.durationMs,
+      status: entry.status,
+      ipHash: hashIp(entry.ip),
+      note: entry.note,
+    })
+  );
+}
+
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '45mb' }));
+  app.set('trust proxy', 1);
+
+  const smallJsonParser = express.json({ limit: '512kb' });
+  const exportJsonParser = express.json({ limit: '45mb' });
+
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api/export/')) {
+      return next();
+    }
+    return smallJsonParser(req, res, next);
+  });
+
+  const authRateLimiter = createSlidingRateLimiter(15 * 60 * 1000, 15, 'Authentication');
+  const storyRateLimiter = createSlidingRateLimiter(15 * 60 * 1000, 15, 'Story AI');
+  const ttsRateLimiter = createSlidingRateLimiter(15 * 60 * 1000, 80, 'Speech TTS');
+
+  const requireOwnerAccess: express.RequestHandler = (req, res, next) => {
+    if (verifyBearerToken(req.get('authorization'))) {
+      return next();
+    }
+    const mode = getOwnerProtectionMode();
+    if (mode === 'env_passcode' || mode === 'claimed_passcode' || isSharedPublishedRequest(req)) {
+      return res.status(401).json({
+        error:
+          mode === 'local_dev_open'
+            ? 'Published studio requires an owner passcode before invoking AI or speech generation.'
+            : 'Owner unlock required to access Gemini AI and speech generation.',
+        code: 'OWNER_AUTH_REQUIRED',
+      });
+    }
+    return res.status(401).json({
+      error: 'Studio session token missing. Refresh or unlock session to continue.',
+      code: 'SESSION_TOKEN_REQUIRED',
+    });
+  };
+
+  // Studio status & quota visibility (returns zero secrets)
+  app.get('/api/studio/status', (req, res) => {
+    resetDailyBudgetIfNewDay();
+    const rawMode = getOwnerProtectionMode();
+    const effectiveMode =
+      rawMode === 'local_dev_open' && isSharedPublishedRequest(req) ? 'claim_required' : rawMode;
+    return res.json({
+      geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      ownerProtectionMode: effectiveMode,
+      authenticated: verifyBearerToken(req.get('authorization')),
+      dailyTtsCharsUsed,
+      dailyTtsCharsLimit: DAILY_TTS_CHAR_LIMIT,
+      ttsWindowRemaining: ttsRateLimiter.getRemaining(getClientIp(req)),
+      ttsWindowLimit: 40,
+      preferredModel: 'gemini-3.8-flash-tts',
+      costEfficientModel: 'gemini-3.8-flash-lite-tts',
+    });
+  });
+
+  // Auto-issue scoped local dev Bearer session if unlocked, else instruct UI to prompt owner passcode
+  app.post('/api/auth/session', (req, res) => {
+    const mode = getOwnerProtectionMode();
+    if (mode === 'local_dev_open' && isLocalDevRequest(req)) {
+      return res.json({
+        token: issueBearerToken(),
+        mode: 'local_dev_open',
+        requiresPasscode: false,
+      });
+    }
+    const effectiveMode =
+      mode === 'local_dev_open' && isSharedPublishedRequest(req) ? 'claim_required' : mode;
+    return res.status(401).json({
+      requiresPasscode: true,
+      mode: effectiveMode,
+    });
+  });
+
+  app.post('/api/auth/claim', authRateLimiter.middleware, (req, res) => {
+    if (process.env.STUDIO_OWNER_PASSCODE?.trim() || claimedPasscodeRecord) {
+      return res.status(409).json({
+        error: 'An owner passcode is already configured. Please unlock using that passcode.',
+      });
+    }
+    const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+    if (passcode.length < 6 || passcode.length > 128) {
+      return res.status(400).json({
+        error: 'Passcode must be between 6 and 128 characters.',
+      });
+    }
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hashHex = crypto.scryptSync(passcode, salt, 64).toString('hex');
+    claimedPasscodeRecord = { salt, hashHex };
+    return res.json({
+      token: issueBearerToken(),
+      mode: 'claimed_passcode',
+    });
+  });
+
+  app.post('/api/auth/unlock', authRateLimiter.middleware, (req, res) => {
+    const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+    if (!passcode) {
+      return res.status(400).json({ error: 'Passcode is required.' });
+    }
+    if (!verifyOwnerPasscode(passcode)) {
+      return res.status(401).json({ error: 'Invalid owner passcode.' });
+    }
+    return res.json({
+      token: issueBearerToken(),
+      mode: getOwnerProtectionMode(),
+    });
+  });
 
   // 1. Generate complete Christ-centered Story + Storyboard via Gemini Interactions API
-  app.post('/api/story/generate', async (req, res) => {
+  app.post('/api/story/generate', requireOwnerAccess, storyRateLimiter.middleware, async (req, res) => {
+    const t0 = Date.now();
     try {
       if (!process.env.GEMINI_API_KEY) {
         return res.status(503).json({
@@ -515,6 +855,9 @@ async function startServer() {
       const brief = req.body?.brief as StoryBrief | undefined;
       if (!brief || !brief.concept?.trim()) {
         return res.status(400).json({ error: 'Story concept is required.' });
+      }
+      if (brief.concept.length > 2500) {
+        return res.status(400).json({ error: 'Story concept exceeds 2,500 characters.' });
       }
 
       const targetSec = Math.max(60, Number(brief.targetDurationSec) || 85);
@@ -616,6 +959,21 @@ Follow the 5-Act structure (Act 1 Hook & Human Struggle, Act 2 Biblical Foundati
           voiceoverEnabled: brief.voiceoverEnabled,
           voicePersonality: brief.voicePersonality,
           ttsVoice: brief.ttsVoice,
+          ttsModel: brief.ttsModel || 'gemini-3.8-flash-tts',
+          language: brief.language || 'en-US',
+          deliveryInstructions: [
+            'natural_storytelling',
+            'reverent',
+            'clear_pronunciation',
+            'appropriate_pauses',
+            'no_theatrical_exaggeration',
+            'no_robotic_delivery',
+          ],
+          multiSpeakerEnabled: false,
+          secondaryTtsVoice: 'Kore',
+          autoSyncTimelineToAudio: true,
+          normalizeNarration: true,
+          duckMusicDuringNarration: true,
           narrationSpeed: 1.0,
           trimSilence: true,
           musicMood: brief.musicMood,
@@ -647,17 +1005,36 @@ Follow the 5-Act structure (Act 1 Hook & Human Struggle, Act 2 Biblical Foundati
             scenes,
           },
         ],
+        audioManifest: [],
+        narrationVersions: [],
+        renderArtifacts: [],
       };
 
+      logAiUsage({
+        route: '/api/story/generate',
+        model: 'gemini-4-hydrogen',
+        chars: brief.concept.length,
+        durationMs: Date.now() - t0,
+        status: 200,
+        ip: getClientIp(req),
+      });
       return res.json({ project });
     } catch (err) {
       const { status, message } = extractGeminiError(err);
+      logAiUsage({
+        route: '/api/story/generate',
+        model: 'gemini-4-hydrogen',
+        durationMs: Date.now() - t0,
+        status,
+        ip: getClientIp(req),
+        note: message,
+      });
       return res.status(status).json({ error: message });
     }
   });
 
   // 2. Targeted Story Section Revision (Hook, Narration, Biblical Context, Conclusion, etc.)
-  app.post('/api/story/revise', async (req, res) => {
+  app.post('/api/story/revise', requireOwnerAccess, storyRateLimiter.middleware, async (req, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
         return res.status(503).json({ error: 'GEMINI_API_KEY is not configured.' });
@@ -725,7 +1102,7 @@ Return JSON with only the updated fields (openingHook, centralMessage, biblicalF
   });
 
   // 3. Targeted Single-Scene Revision / Regeneration
-  app.post('/api/storyboard/edit-scene', async (req, res) => {
+  app.post('/api/storyboard/edit-scene', requireOwnerAccess, storyRateLimiter.middleware, async (req, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
         return res.status(503).json({ error: 'GEMINI_API_KEY is not configured.' });
@@ -776,65 +1153,273 @@ ${JSON.stringify({
     }
   });
 
-  // 4. Real Gemini TTS Voiceover Generation (`gemini-3.8-flash-lite-tts` on v1beta)
-  app.post('/api/tts/generate', async (req, res) => {
+  // 4. Real Gemini 3.8 TTS Voiceover Generation & Preview (v1beta, WAV/PCM validated)
+  const handleTtsRequest = async (req: express.Request, res: express.Response, isPreview: boolean) => {
+    const t0 = Date.now();
+    const maxTextLen = isPreview ? 320 : 2500;
+    let requestedModel: GeminiTtsModel = 'gemini-3.8-flash-tts';
+
     try {
       if (!process.env.GEMINI_API_KEY) {
-        return res.status(503).json({ error: 'GEMINI_API_KEY is not configured.' });
+        return res.status(503).json({
+          error: 'GEMINI_API_KEY is not configured in the server environment.',
+        });
       }
-      const { text, voice, personality } = req.body as {
-        text: string;
-        voice?: string;
-        personality?: string;
+
+      const body = req.body as {
+        text?: unknown;
+        voice?: unknown;
+        personality?: unknown;
+        model?: unknown;
+        language?: unknown;
+        deliveryInstructions?: unknown;
+        customDeliveryNotes?: unknown;
+        sceneNarrationStyle?: unknown;
+        multiSpeakerEnabled?: unknown;
+        secondaryVoice?: unknown;
+        trimSilence?: unknown;
+        normalize?: unknown;
       };
-      if (!text?.trim()) {
-        return res.status(400).json({ error: 'Narration text is required for TTS.' });
+
+      const rawText = typeof body?.text === 'string' ? body.text.trim() : '';
+      if (!rawText) {
+        return res.status(400).json({ error: 'Narration text is required for speech generation.' });
+      }
+      if (rawText.length > maxTextLen) {
+        return res.status(400).json({
+          error: `Narration text exceeds the ${maxTextLen}-character segment limit (${rawText.length} characters provided). Generate per scene rather than sending a full script in one request.`,
+        });
       }
 
-      const persona = VOICE_PERSONALITIES.find((v) => v.id === personality);
-      const stylePrompt =
-        persona?.direction || 'Warm, reflective, unhurried Christian storyteller.';
+      const voice: GeminiTtsVoice =
+        typeof body.voice === 'string' && VALID_TTS_VOICES.has(body.voice as GeminiTtsVoice)
+          ? (body.voice as GeminiTtsVoice)
+          : 'Charon';
 
-      const interaction = await audioAi.interactions.create({
-        model: 'gemini-3.8-flash-lite-tts',
-        input: [
-          {
-            type: 'text',
-            text: text.trim(),
-            annotations: [
+      if (typeof body.voice === 'string' && !VALID_TTS_VOICES.has(body.voice as GeminiTtsVoice)) {
+        return res.status(400).json({ error: `Unsupported TTS voice: ${body.voice}` });
+      }
+
+      requestedModel =
+        typeof body.model === 'string' && VALID_TTS_MODELS.has(body.model as GeminiTtsModel)
+          ? (body.model as GeminiTtsModel)
+          : 'gemini-3.8-flash-tts';
+
+      if (typeof body.model === 'string' && !VALID_TTS_MODELS.has(body.model as GeminiTtsModel)) {
+        return res.status(400).json({
+          error: `Unsupported speech model "${body.model}". Use gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts.`,
+        });
+      }
+
+      const language =
+        typeof body.language === 'string' && VALID_LANGUAGES.has(body.language)
+          ? body.language
+          : 'en-US';
+
+      const personality: VoicePersonality =
+        typeof body.personality === 'string' &&
+        VOICE_PERSONALITIES.some((v) => v.id === body.personality)
+          ? (body.personality as VoicePersonality)
+          : 'warm';
+
+      const deliveryInstructions = Array.isArray(body.deliveryInstructions)
+        ? (body.deliveryInstructions.filter((d) => typeof d === 'string') as DeliveryInstructionId[])
+        : undefined;
+
+      const customDeliveryNotes =
+        typeof body.customDeliveryNotes === 'string' ? body.customDeliveryNotes.slice(0, 300) : undefined;
+      const sceneNarrationStyle =
+        typeof body.sceneNarrationStyle === 'string' ? body.sceneNarrationStyle.slice(0, 200) : undefined;
+
+      const stylePrompt = buildDeliveryStylePrompt({
+        personality,
+        deliveryInstructions,
+        customDeliveryNotes,
+        sceneNarrationStyle,
+      });
+
+      resetDailyBudgetIfNewDay();
+      if (dailyTtsCharsUsed + rawText.length > DAILY_TTS_CHAR_LIMIT) {
+        return res.status(429).json({
+          error: `Daily TTS character budget reached (${dailyTtsCharsUsed}/${DAILY_TTS_CHAR_LIMIT} characters). Try again tomorrow or raise DAILY_TTS_CHAR_LIMIT.`,
+        });
+      }
+
+      const multiSpeakerRequested = Boolean(body.multiSpeakerEnabled);
+      const secondaryVoice: GeminiTtsVoice =
+        typeof body.secondaryVoice === 'string' &&
+        VALID_TTS_VOICES.has(body.secondaryVoice as GeminiTtsVoice)
+          ? (body.secondaryVoice as GeminiTtsVoice)
+          : 'Kore';
+
+      const multiParsed =
+        multiSpeakerRequested && requestedModel === 'gemini-3.8-flash-tts'
+          ? detectMultiSpeakerLines(rawText)
+          : { isMultiSpeaker: false, lines: [] };
+
+      const invokeTtsModel = async (modelToCall: GeminiTtsModel, timeoutMs = 30000) => {
+        if (multiParsed.isMultiSpeaker && modelToCall === 'gemini-3.8-flash-tts') {
+          const uniqueSpeakers = Array.from(new Set(multiParsed.lines.map((l) => l.speaker))).slice(0, 2);
+          const speakerMap = new Map<string, GeminiTtsVoice>();
+          speakerMap.set(uniqueSpeakers[0], voice);
+          if (uniqueSpeakers[1]) speakerMap.set(uniqueSpeakers[1], secondaryVoice);
+
+          return withTimeout(
+            audioAi.interactions.create({
+              model: modelToCall,
+              input: multiParsed.lines.map((line) => ({
+                type: 'text' as const,
+                text: `${line.speaker}: ${line.text}`,
+                annotations: [
+                  {
+                    type: 'speech_metadata' as const,
+                    speaker: line.speaker,
+                    style: stylePrompt,
+                  },
+                ],
+              })),
+              response_format: { type: 'audio' },
+              generation_config: {
+                speech_config: {
+                  speakers: Array.from(speakerMap.entries()).map(([speaker, spVoice]) => ({
+                    speaker,
+                    voice: spVoice,
+                  })),
+                },
+              } as any,
+              store: false,
+            }),
+            timeoutMs,
+            'Speech generation timed out.'
+          );
+        }
+
+        return withTimeout(
+          audioAi.interactions.create({
+            model: modelToCall,
+            input: [
               {
-                type: 'speech_metadata',
-                style: stylePrompt,
+                type: 'text',
+                text: rawText,
+                annotations: [
+                  {
+                    type: 'speech_metadata',
+                    style: stylePrompt,
+                  },
+                ],
               },
             ],
-          },
-        ],
-        response_format: { type: 'audio' },
-        generation_config: {
-          speech_config: [
-            {
-              language: 'en-US',
-              voice: (voice as 'Charon' | 'Kore' | 'Puck' | 'Fenrir' | 'Zephyr') || 'Charon',
+            response_format: { type: 'audio' },
+            generation_config: {
+              speech_config: [
+                {
+                  language,
+                  voice,
+                },
+              ],
             },
-          ],
-        },
-        store: false,
-      });
+            store: false,
+          }),
+          timeoutMs,
+          'Speech generation timed out.'
+        );
+      };
+
+      let modelUsed: GeminiTtsModel = requestedModel;
+      let interaction;
+      const canFallbackToLite =
+        requestedModel === 'gemini-3.8-flash-tts' && !multiParsed.isMultiSpeaker;
+      try {
+        interaction = await invokeTtsModel(
+          requestedModel,
+          canFallbackToLite ? 14000 : 35000
+        );
+      } catch (err) {
+        const e = err as { status?: number; message?: string };
+        const errMsg = String(e?.message || '').toLowerCase();
+        const isTransient =
+          e?.status === 503 ||
+          e?.status === 429 ||
+          e?.status === 504 ||
+          errMsg.includes('503') ||
+          errMsg.includes('429') ||
+          errMsg.includes('timed out') ||
+          errMsg.includes('resource_exhausted') ||
+          errMsg.includes('high demand');
+        if (isTransient && canFallbackToLite) {
+          modelUsed = 'gemini-3.8-flash-lite-tts';
+          interaction = await invokeTtsModel('gemini-3.8-flash-lite-tts', 38000);
+        } else {
+          throw err;
+        }
+      }
 
       const audio = interaction.output_audio;
       if (!audio?.data) {
         return res.status(502).json({ error: 'TTS provider returned no audio output.' });
       }
 
+      // Inspect raw bytes; wrap raw PCM into valid RIFF/WAVE if needed, trim silence, normalize peak
+      const rawBytes = new Uint8Array(Buffer.from(audio.data, 'base64'));
+      const { wavBytes: ensuredWav, wrappedFromRawPcm } = ensureValidWavBytes(
+        rawBytes,
+        audio.mime_type,
+        24000
+      );
+      let processedWav = ensuredWav;
+      if (body.trimSilence !== false) {
+        processedWav = trimWavSilenceBytes(processedWav, 0.012, 0.06);
+      }
+      if (body.normalize !== false) {
+        processedWav = normalizeWavPeakBytes(processedWav, 0.89);
+      }
+
+      const wavInfo = parseWavHeader(processedWav);
+      if (!wavInfo || wavInfo.durationSec <= 0) {
+        return res.status(502).json({ error: 'TTS response produced an empty or unreadable WAV buffer.' });
+      }
+
+      dailyTtsCharsUsed += rawText.length;
+
+      logAiUsage({
+        route: isPreview ? '/api/tts/preview' : '/api/tts/generate',
+        model: modelUsed,
+        chars: rawText.length,
+        durationMs: Date.now() - t0,
+        status: 200,
+        ip: getClientIp(req),
+        note: `voice=${voice} lang=${language} wavSec=${wavInfo.durationSec.toFixed(2)} wrappedPcm=${wrappedFromRawPcm}`,
+      });
+
       return res.json({
-        audioBase64: audio.data,
-        mimeType: audio.mime_type || 'audio/wav',
+        audioBase64: Buffer.from(processedWav).toString('base64'),
+        mimeType: 'audio/wav',
+        sampleRate: wavInfo.sampleRate,
+        durationSec: Math.round(wavInfo.durationSec * 1000) / 1000,
+        modelUsed,
+        wrappedFromRawPcm,
       });
     } catch (err) {
       const { status, message } = extractGeminiError(err);
+      logAiUsage({
+        route: isPreview ? '/api/tts/preview' : '/api/tts/generate',
+        model: requestedModel,
+        durationMs: Date.now() - t0,
+        status,
+        ip: getClientIp(req),
+        note: message,
+      });
       return res.status(status).json({ error: message });
     }
-  });
+  };
+
+  app.post('/api/tts/generate', requireOwnerAccess, ttsRateLimiter.middleware, (req, res) =>
+    handleTtsRequest(req, res, false)
+  );
+
+  app.post('/api/tts/preview', requireOwnerAccess, ttsRateLimiter.middleware, (req, res) =>
+    handleTtsRequest(req, res, true)
+  );
 
   // 5. Real Video Export Pipeline (Frame Capture + Mixed Audio WAV -> FFmpeg H.264/AAC MP4)
   app.post('/api/export/init', (req, res) => {
@@ -859,7 +1444,7 @@ ${JSON.stringify({
     return res.json({ sessionId: id });
   });
 
-  app.post('/api/export/:id/audio', (req, res) => {
+  app.post('/api/export/:id/audio', exportJsonParser, (req, res) => {
     const session = exportSessions.get(req.params.id);
     if (!session) return res.status(404).json({ error: 'Export session not found.' });
     const { audioBase64 } = req.body || {};
@@ -868,7 +1453,7 @@ ${JSON.stringify({
     return res.json({ ok: true });
   });
 
-  app.post('/api/export/:id/frames', (req, res) => {
+  app.post('/api/export/:id/frames', exportJsonParser, (req, res) => {
     const session = exportSessions.get(req.params.id);
     if (!session) return res.status(404).json({ error: 'Export session not found.' });
     const frames = req.body?.frames as { index: number; data: string }[] | undefined;

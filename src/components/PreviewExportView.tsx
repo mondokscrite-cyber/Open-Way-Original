@@ -5,7 +5,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
+  Cpu,
   Download,
   Film,
   Loader2,
@@ -23,7 +25,14 @@ import {
   formatFramesTimecode,
   formatTimecode,
   getTimelinePositionAtFrame,
+  syncScenesToAudio,
 } from '../engine/timeline';
+import {
+  buildRenderArtifactManifest,
+  getExternalAudioProviderStatus,
+  getProductionEngineStatuses,
+  prepareOpenMontageContractHandoff,
+} from '../engine/productionEngine';
 import {
   exportProjectVideo,
   type ExportProgress,
@@ -148,10 +157,17 @@ export function PreviewExportView({
         controller.signal
       );
       setExportedResult(result);
+      const manifest = buildRenderArtifactManifest({
+        project,
+        filename: result.filename,
+        sizeBytes: result.sizeBytes,
+        rendererKind: 'native_canvas_ffmpeg',
+      });
       onUpdateProject({
         ...project,
         status: 'completed',
         updatedAt: new Date().toISOString(),
+        renderArtifacts: [manifest, ...(project.renderArtifacts || [])].slice(0, 20),
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Video export failed.';
@@ -165,11 +181,31 @@ export function PreviewExportView({
     setExportProgress(null);
   };
 
+  const handleFitTimelineToAudio = () => {
+    const synced = syncScenesToAudio(project.scenes, {
+      autoExpand: true,
+      narrationSpeed: project.audioConfig.narrationSpeed,
+    });
+    onUpdateProject({
+      ...project,
+      updatedAt: new Date().toISOString(),
+      scenes: synced.scenes,
+      totalFrames: synced.totalFrames,
+      totalDurationSec: synced.totalDurationSec,
+    });
+  };
+
   const pos = getTimelinePositionAtFrame(project.scenes, currentFrame);
   const voiceClipsCount = project.scenes.filter((s) => Boolean(s.audioClipId)).length;
+  const staleClipsCount = project.scenes.filter((s) => Boolean(s.narrationNeedsRegeneration)).length;
+  const overrunCount = project.scenes.filter((s) => (s.audioOverrunSec ?? 0) > 0).length;
+  const engines = getProductionEngineStatuses();
+  const externalAudio = getExternalAudioProviderStatus(project);
+  const openMontageHandoff = prepareOpenMontageContractHandoff(project);
   const audioStatusLabel =
-    project.audioConfig.masterNarrationClipId || voiceClipsCount > 0
-      ? 'Voiceover + Score + SFX Synchronized'
+    project.audioConfig.voiceoverEnabled &&
+    (project.audioConfig.masterNarrationClipId || voiceClipsCount > 0)
+      ? `Spoken Voiceover (${voiceClipsCount}/${project.scenes.length}) + Ducked Score + SFX`
       : 'Cinematic Score + Ambience + SFX Active';
 
   const isExporting =
@@ -339,7 +375,83 @@ export function PreviewExportView({
                 <dt className="text-zinc-400">Audio Engine</dt>
                 <dd className="text-right text-zinc-100">{audioStatusLabel}</dd>
               </div>
+              <div className="flex justify-between py-2">
+                <dt className="text-zinc-400">Speech Provider</dt>
+                <dd className="text-right font-mono-tabular text-zinc-200">
+                  {externalAudio.activeModel} · {externalAudio.voiceId} ({externalAudio.language})
+                </dd>
+              </div>
             </dl>
+
+            {(staleClipsCount > 0 || overrunCount > 0 || (project.audioConfig.voiceoverEnabled && voiceClipsCount === 0 && !project.audioConfig.masterNarrationClipId)) && (
+              <div className="rounded-lg border border-amber-700/60 bg-amber-950/30 p-3 text-xs text-amber-200 space-y-1.5">
+                <div className="flex items-center gap-1.5 font-medium">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Narration Readiness Notice</span>
+                </div>
+                {voiceClipsCount === 0 && !project.audioConfig.masterNarrationClipId && (
+                  <p className="text-[11px] text-amber-100/90">
+                    No generated voiceover clips attached yet. Visit Audio Studio to synthesize Gemini 3.8 narration before exporting, or export score + SFX now.
+                  </p>
+                )}
+                {staleClipsCount > 0 && (
+                  <p className="text-[11px] text-amber-100/90">
+                    {staleClipsCount} scene(s) have script edits since voiceover generation. Existing clips remain intact until regenerated.
+                  </p>
+                )}
+                {overrunCount > 0 && (
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-[11px] text-amber-100/90">
+                      {overrunCount} scene(s) shorter than narration audio.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleFitTimelineToAudio}
+                      className="rounded border border-amber-400/50 bg-amber-400/15 px-2 py-0.5 text-[11px] font-medium text-amber-100 hover:bg-amber-400/25"
+                    >
+                      Fit Timeline
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Production Architecture & OpenMontage Readiness */}
+          <div className="rounded-xl border border-zinc-800 bg-[#101216] p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <Cpu className="h-4 w-4 text-amber-300" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-white">
+                Production Engine Architecture
+              </h2>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              {engines.map((eng) => (
+                <div
+                  key={eng.engineKind}
+                  className="rounded-lg border border-zinc-800/80 bg-[#0A0B0E] p-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-zinc-100">{eng.label}</span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                        eng.active
+                          ? 'bg-emerald-950/70 text-emerald-300'
+                          : 'bg-zinc-800 text-zinc-400'
+                      }`}
+                    >
+                      {eng.active ? 'Active' : 'Standby'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
+                    {eng.engineKind === 'openmontage_backend'
+                      ? openMontageHandoff.reason
+                      : eng.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Export Configuration */}

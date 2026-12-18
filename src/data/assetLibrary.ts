@@ -6,6 +6,9 @@
 import type {
   AudienceType,
   CharacterPose,
+  DeliveryInstructionId,
+  GeminiTtsModel,
+  GeminiTtsVoice,
   MusicMood,
   SfxCueId,
   StoryFormatId,
@@ -14,7 +17,6 @@ import type {
   VisualStyleConfig,
   VisualStylePresetId,
   VoicePersonality,
-  GeminiTtsVoice,
 } from '../types/studio';
 
 export const STORY_CATEGORIES = [
@@ -175,6 +177,77 @@ export const STORY_TONES: StoryTone[] = [
   'Documentary',
 ];
 
+export const TTS_MODELS: {
+  id: GeminiTtsModel;
+  label: string;
+  badge: string;
+  description: string;
+  costNote: string;
+}[] = [
+  {
+    id: 'gemini-3.8-flash-tts',
+    label: 'Gemini 3.8 Flash TTS',
+    badge: 'Preferred',
+    description: 'Expressive flagship speech model supporting custom voice direction and multi-speaker dialogue.',
+    costNote: 'Higher fidelity / standard Gemini 3.8 speech tier',
+  },
+  {
+    id: 'gemini-3.8-flash-lite-tts',
+    label: 'Gemini 3.8 Flash-Lite TTS',
+    badge: 'Cost-Efficient',
+    description: 'Low-latency, cost-optimized speech generation for fast drafts and high-throughput narration.',
+    costNote: 'Lower per-character quota / faster turnaround',
+  },
+];
+
+export const TTS_LANGUAGES: { code: string; label: string }[] = [
+  { code: 'en-US', label: 'English (US)' },
+  { code: 'en-GB', label: 'English (UK)' },
+  { code: 'es-ES', label: 'Spanish (Spain)' },
+  { code: 'es-419', label: 'Spanish (Latin America)' },
+  { code: 'pt-BR', label: 'Portuguese (Brazil)' },
+  { code: 'fr-FR', label: 'French' },
+  { code: 'de-DE', label: 'German' },
+  { code: 'tl-PH', label: 'Tagalog / Filipino' },
+];
+
+export const DELIVERY_INSTRUCTIONS: {
+  id: DeliveryInstructionId;
+  label: string;
+  promptFragment: string;
+}[] = [
+  {
+    id: 'natural_storytelling',
+    label: 'Natural storytelling',
+    promptFragment: 'Deliver with natural, unforced human storytelling cadence.',
+  },
+  {
+    id: 'reverent',
+    label: 'Reverent',
+    promptFragment: 'Maintain a reverent, respectful demeanor worthy of Scripture and Christ.',
+  },
+  {
+    id: 'clear_pronunciation',
+    label: 'Clear pronunciation',
+    promptFragment: 'Articulate Biblical names, chapter references, and key words with crisp clarity.',
+  },
+  {
+    id: 'appropriate_pauses',
+    label: 'Appropriate pauses',
+    promptFragment: 'Leave thoughtful, unhurried pauses after key phrases so the listener can reflect.',
+  },
+  {
+    id: 'no_theatrical_exaggeration',
+    label: 'No unnecessary theatrical exaggeration',
+    promptFragment: 'Avoid melodramatic or overacted theatrical exaggeration.',
+  },
+  {
+    id: 'no_robotic_delivery',
+    label: 'No robotic delivery',
+    promptFragment: 'Avoid flat, mechanical, or robotic announcer pacing.',
+  },
+];
+
 export const VOICE_PERSONALITIES: {
   id: VoicePersonality;
   label: string;
@@ -182,38 +255,81 @@ export const VOICE_PERSONALITIES: {
   direction: string;
 }[] = [
   {
+    id: 'warm',
+    label: 'Warm',
+    defaultTtsVoice: 'Charon',
+    direction: 'Warm, gentle, compassionate Christian storyteller speaking sincerely from the heart.',
+  },
+  {
+    id: 'deep',
+    label: 'Deep',
+    defaultTtsVoice: 'Fenrir',
+    direction: 'Deep, grounded, steady, reverent voice with quiet authority.',
+  },
+  {
+    id: 'reflective',
+    label: 'Reflective',
+    defaultTtsVoice: 'Charon',
+    direction: 'Thoughtful, unhurried, reflective voice inviting personal meditation.',
+  },
+  {
+    id: 'calm',
+    label: 'Calm',
+    defaultTtsVoice: 'Zephyr',
+    direction: 'Calm, peaceful, steady pastoral voice bringing assurance amid trouble.',
+  },
+  {
+    id: 'documentary',
+    label: 'Documentary',
+    defaultTtsVoice: 'Charon',
+    direction: 'Crisp, observant, grounded documentary narration with historical respect.',
+  },
+  {
+    id: 'inspirational',
+    label: 'Inspirational',
+    defaultTtsVoice: 'Kore',
+    direction: 'Hopeful, earnest, uplifting Christian voice rooted in truth rather than hype.',
+  },
+  {
+    id: 'serious',
+    label: 'Serious',
+    defaultTtsVoice: 'Fenrir',
+    direction: 'Sober, measured, respectful delivery appropriate for weighty spiritual truths.',
+  },
+  {
+    id: 'compassionate',
+    label: 'Compassionate',
+    defaultTtsVoice: 'Kore',
+    direction: 'Tender, empathetic, merciful pastoral voice speaking to hurting people.',
+  },
+  // Legacy compatibility entries
+  {
     id: 'warm_reflective',
-    label: 'Warm & Reflective',
+    label: 'Warm & Reflective (Classic)',
     defaultTtsVoice: 'Charon',
     direction: 'Warm, thoughtful, unhurried Christian storyteller speaking from the heart.',
   },
   {
     id: 'deep_authoritative',
-    label: 'Deep & Authoritative',
+    label: 'Deep & Authoritative (Classic)',
     defaultTtsVoice: 'Fenrir',
     direction: 'Deep, calm, measured, reverent voice with gravitas and clarity.',
   },
   {
     id: 'calm_pastoral',
-    label: 'Calm & Pastoral',
+    label: 'Calm & Pastoral (Classic)',
     defaultTtsVoice: 'Zephyr',
     direction: 'Gentle, steady, compassionate pastoral tone.',
   },
   {
     id: 'emotionally_expressive',
-    label: 'Emotionally Expressive',
+    label: 'Emotionally Expressive (Classic)',
     defaultTtsVoice: 'Kore',
     direction: 'Sincere, emotionally resonant storytelling with natural dynamic phrasing.',
   },
   {
-    id: 'documentary',
-    label: 'Documentary Style',
-    defaultTtsVoice: 'Charon',
-    direction: 'Crisp, grounded, observational documentary narration.',
-  },
-  {
     id: 'intimate_storytelling',
-    label: 'Intimate Storytelling',
+    label: 'Intimate Storytelling (Classic)',
     defaultTtsVoice: 'Puck',
     direction: 'Close, conversational, earnest spoken-word reflection.',
   },

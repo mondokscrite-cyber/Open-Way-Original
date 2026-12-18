@@ -8,6 +8,7 @@ import { ChevronDown, ChevronUp, Loader2, Sparkles } from 'lucide-react';
 import type {
   AspectRatio,
   AudienceType,
+  GeminiTtsModel,
   GeminiTtsVoice,
   MusicMood,
   Project,
@@ -24,6 +25,8 @@ import {
   STORY_FORMATS,
   STORY_TONES,
   STYLE_PRESETS,
+  TTS_LANGUAGES,
+  TTS_MODELS,
   VOICE_PERSONALITIES,
 } from '../data/assetLibrary';
 import { generateStoryFromBrief } from '../services/geminiClient';
@@ -46,8 +49,10 @@ export function StoryCreatorView({ onProjectCreated, onCancel }: StoryCreatorVie
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>('16:9');
   const [visualStyle, setVisualStyle] = useState<VisualStylePresetId>('reference_monochrome');
   const [voiceoverEnabled, setVoiceoverEnabled] = useState(true);
-  const [voicePersonality, setVoicePersonality] = useState<VoicePersonality>('warm_reflective');
+  const [voicePersonality, setVoicePersonality] = useState<VoicePersonality>('warm');
   const [ttsVoice, setTtsVoice] = useState<GeminiTtsVoice>('Charon');
+  const [ttsModel, setTtsModel] = useState<GeminiTtsModel>('gemini-3.8-flash-tts');
+  const [language, setLanguage] = useState<string>('en-US');
   const [musicMode, setMusicMode] = useState<'auto' | 'manual'>('auto');
   const [musicMood, setMusicMood] = useState<MusicMood>('reflective_piano');
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -99,6 +104,8 @@ export function StoryCreatorView({ onProjectCreated, onCancel }: StoryCreatorVie
       voiceoverEnabled,
       voicePersonality,
       ttsVoice,
+      ttsModel,
+      language,
       musicMode,
       musicMood,
       advancedNotes: advancedNotes.trim() || undefined,
@@ -462,6 +469,42 @@ export function StoryCreatorView({ onProjectCreated, onCancel }: StoryCreatorVie
                     {VOICE_PERSONALITIES.map((vp) => (
                       <option key={vp.id} value={vp.id}>
                         {vp.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="creator-tts-model" className="block text-xs font-medium text-zinc-300">
+                    Speech Generation Model
+                  </label>
+                  <select
+                    id="creator-tts-model"
+                    value={ttsModel}
+                    onChange={(e) => setTtsModel(e.target.value as GeminiTtsModel)}
+                    className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-[#0A0B0E] px-3 py-2 text-xs text-zinc-100"
+                  >
+                    {TTS_MODELS.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label} ({m.badge})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="creator-tts-language" className="block text-xs font-medium text-zinc-300">
+                    Narration Language
+                  </label>
+                  <select
+                    id="creator-tts-language"
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-[#0A0B0E] px-3 py-2 text-xs text-zinc-100"
+                  >
+                    {TTS_LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.label}
                       </option>
                     ))}
                   </select>

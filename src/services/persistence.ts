@@ -75,23 +75,73 @@ export async function deleteAudioClip(clipId: string): Promise<void> {
   }
 }
 
+export function hydrateProject(project: Project): Project {
+  const defaultDelivery: NonNullable<Project['audioConfig']['deliveryInstructions']> = [
+    'natural_storytelling',
+    'reverent',
+    'clear_pronunciation',
+    'appropriate_pauses',
+    'no_theatrical_exaggeration',
+    'no_robotic_delivery',
+  ];
+
+  const voice = project.audioConfig?.ttsVoice || project.brief?.ttsVoice || 'Charon';
+
+  const scenes = (project.scenes || []).map((scene) => {
+    const captionText = scene.captionText ?? scene.onScreenHeadline;
+    const narrationText = scene.narrationText ?? scene.narrationSegment;
+    const scriptureReference = scene.scriptureReference ?? scene.bibleReference;
+    return {
+      ...scene,
+      captionText,
+      narrationText,
+      scriptureReference,
+      voiceId: scene.voiceId || voice,
+      narrationStartOffsetSec: scene.narrationStartOffsetSec ?? 0.35,
+      narrationTailPauseSec: scene.narrationTailPauseSec ?? 0.45,
+    };
+  });
+
+  return {
+    ...project,
+    scenes,
+    audioConfig: {
+      ...project.audioConfig,
+      ttsModel: project.audioConfig?.ttsModel || 'gemini-3.8-flash-tts',
+      language: project.audioConfig?.language || 'en-US',
+      deliveryInstructions:
+        project.audioConfig?.deliveryInstructions && project.audioConfig.deliveryInstructions.length > 0
+          ? project.audioConfig.deliveryInstructions
+          : defaultDelivery,
+      autoSyncTimelineToAudio: project.audioConfig?.autoSyncTimelineToAudio ?? true,
+      normalizeNarration: project.audioConfig?.normalizeNarration ?? true,
+      duckMusicDuringNarration: project.audioConfig?.duckMusicDuringNarration ?? true,
+      multiSpeakerEnabled: project.audioConfig?.multiSpeakerEnabled ?? false,
+      secondaryTtsVoice: project.audioConfig?.secondaryTtsVoice || 'Kore',
+    },
+    audioManifest: project.audioManifest || [],
+    narrationVersions: project.narrationVersions || [],
+    renderArtifacts: project.renderArtifacts || [],
+  };
+}
+
 export function loadProjects(): Project[] {
   try {
     const raw = localStorage.getItem(PROJECTS_STORAGE_KEY);
     if (!raw) {
-      const demo = createDefaultDemoProject();
+      const demo = hydrateProject(createDefaultDemoProject());
       saveProjects([demo]);
       return [demo];
     }
     const parsed = JSON.parse(raw) as Project[];
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      const demo = createDefaultDemoProject();
+      const demo = hydrateProject(createDefaultDemoProject());
       saveProjects([demo]);
       return [demo];
     }
-    return parsed;
+    return parsed.map(hydrateProject);
   } catch {
-    const demo = createDefaultDemoProject();
+    const demo = hydrateProject(createDefaultDemoProject());
     return [demo];
   }
 }

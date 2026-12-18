@@ -7,6 +7,7 @@ import type { Project, Scene } from '../types/studio';
 import { STYLE_PRESETS } from './assetLibrary';
 import { recalculateTimeline } from '../engine/timeline';
 import { auditStoryTheology } from '../engine/scripture';
+import { formatScriptureReferenceForSpeech } from '../engine/narration';
 
 const rawDemoScenes: Scene[] = [
   {
@@ -1130,7 +1131,19 @@ const rawDemoScenes: Scene[] = [
 ];
 
 export function createDefaultDemoProject(): Project {
-  const { scenes, totalDurationSec, totalFrames } = recalculateTimeline(rawDemoScenes);
+  const enrichedRaw = rawDemoScenes.map((scene) => ({
+    ...scene,
+    captionText: scene.onScreenHeadline,
+    narrationText: scene.narrationSegment,
+    scriptureReference: scene.bibleReference,
+    spokenScriptureText: scene.bibleReference
+      ? formatScriptureReferenceForSpeech(scene.bibleReference)
+      : undefined,
+    voiceId: 'Charon' as const,
+    narrationStartOffsetSec: 0.35,
+    narrationTailPauseSec: 0.45,
+  }));
+  const { scenes, totalDurationSec, totalFrames } = recalculateTimeline(enrichedRaw);
   const fullNarration = scenes.map((s) => s.narrationSegment).join(' ');
 
   const storyBase = {
@@ -1191,6 +1204,8 @@ export function createDefaultDemoProject(): Project {
       voiceoverEnabled: true,
       voicePersonality: 'warm_reflective',
       ttsVoice: 'Charon',
+      ttsModel: 'gemini-3.8-flash-tts',
+      language: 'en-US',
       musicMode: 'auto',
       musicMood: 'reflective_piano',
     },
@@ -1204,6 +1219,21 @@ export function createDefaultDemoProject(): Project {
       voiceoverEnabled: true,
       voicePersonality: 'warm_reflective',
       ttsVoice: 'Charon',
+      ttsModel: 'gemini-3.8-flash-tts',
+      language: 'en-US',
+      deliveryInstructions: [
+        'natural_storytelling',
+        'reverent',
+        'clear_pronunciation',
+        'appropriate_pauses',
+        'no_theatrical_exaggeration',
+        'no_robotic_delivery',
+      ],
+      multiSpeakerEnabled: false,
+      secondaryTtsVoice: 'Kore',
+      autoSyncTimelineToAudio: true,
+      normalizeNarration: true,
+      duckMusicDuringNarration: true,
       narrationSpeed: 1.0,
       trimSilence: true,
       musicMood: 'reflective_piano',
@@ -1235,5 +1265,8 @@ export function createDefaultDemoProject(): Project {
         scenes,
       },
     ],
+    audioManifest: [],
+    narrationVersions: [],
+    renderArtifacts: [],
   };
 }

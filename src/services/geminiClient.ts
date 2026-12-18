@@ -3,14 +3,31 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Project, Scene, StoryBrief } from '../types/studio';
+import type {
+  DeliveryInstructionId,
+  GeminiTtsModel,
+  GeminiTtsVoice,
+  Project,
+  Scene,
+  StoryBrief,
+  VoicePersonality,
+} from '../types/studio';
+import { ensureStudioSession, getAuthHeaders } from './studioAuthClient';
+
+async function authorizedJsonPost(url: string, body: unknown): Promise<Response> {
+  await ensureStudioSession();
+  return fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify(body),
+  });
+}
 
 export async function generateStoryFromBrief(brief: StoryBrief): Promise<Project> {
-  const res = await fetch('/api/story/generate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ brief }),
-  });
+  const res = await authorizedJsonPost('/api/story/generate', { brief });
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data.error || 'Story generation failed.');
@@ -41,11 +58,7 @@ export async function reviseStorySection(
     onScreenHeadline?: string;
   }[];
 }> {
-  const res = await fetch('/api/story/revise', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ project, action, instruction }),
-  });
+  const res = await authorizedJsonPost('/api/story/revise', { project, action, instruction });
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data.error || 'Story revision failed.');
@@ -58,10 +71,10 @@ export async function editSingleSceneWithAI(
   storyContext: string,
   instruction: string
 ): Promise<Scene> {
-  const res = await fetch('/api/storyboard/edit-scene', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ scene, storyContext, instruction }),
+  const res = await authorizedJsonPost('/api/storyboard/edit-scene', {
+    scene,
+    storyContext,
+    instruction,
   });
   const data = await res.json();
   if (!res.ok) {
@@ -70,19 +83,54 @@ export async function editSingleSceneWithAI(
   return data.scene as Scene;
 }
 
+export interface GenerateTtsRequest {
+  text: string;
+  voice: GeminiTtsVoice;
+  personality: VoicePersonality;
+  model?: GeminiTtsModel;
+  language?: string;
+  deliveryInstructions?: DeliveryInstructionId[];
+  customDeliveryNotes?: string;
+  sceneNarrationStyle?: string;
+  multiSpeakerEnabled?: boolean;
+  secondaryVoice?: GeminiTtsVoice;
+  trimSilence?: boolean;
+  normalize?: boolean;
+  isPreview?: boolean;
+}
+
+export interface GenerateTtsResponse {
+  audioBase64: string;
+  mimeType: string;
+  sampleRate: number;
+  durationSec: number;
+  modelUsed: GeminiTtsModel;
+  wrappedFromRawPcm: boolean;
+}
+
 export async function generateTtsAudio(
-  text: string,
-  voice: string,
-  personality: string
-): Promise<{ audioBase64: string; mimeType: string }> {
-  const res = await fetch('/api/tts/generate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice, personality }),
-  });
+  reqOrText: GenerateTtsRequest | string,
+  legacyVoice?: string,
+  legacyPersonality?: string
+): Promise<GenerateTtsResponse> {
+  const payload: GenerateTtsRequest =
+    typeof reqOrText === 'string'
+      ? {
+          text: reqOrText,
+          voice: (legacyVoice as GeminiTtsVoice) || 'Charon',
+          personality: (legacyPersonality as VoicePersonality) || 'warm',
+          model: 'gemini-3.8-flash-tts',
+          language: 'en-US',
+          trimSilence: true,
+          normalize: true,
+        }
+      : reqOrText;
+
+  const endpoint = payload.isPreview ? '/api/tts/preview' : '/api/tts/generate';
+  const res = await authorizedJsonPost(endpoint, payload);
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data.error || 'Voiceover generation failed.');
   }
-  return data as { audioBase64: string; mimeType: string };
+  return data as GenerateTtsResponse;
 }

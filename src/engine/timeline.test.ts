@@ -12,6 +12,7 @@ import {
   validateTimelineContinuity,
   formatTimecode,
   formatFramesTimecode,
+  syncScenesToAudio,
 } from './timeline';
 import type { Scene } from '../types/studio';
 
@@ -114,4 +115,32 @@ test('formatTimecode and formatFramesTimecode format accurately', () => {
   assert.equal(formatTimecode(85), '01:25');
   assert.equal(formatFramesTimecode(2550, 30), '01:25:00');
   assert.equal(formatFramesTimecode(45, 30), '00:01:15');
+});
+
+test('syncScenesToAudio expands scenes cleanly when spoken WAV exceeds planned duration', () => {
+  const scenes = [
+    { ...makeDummyScene('s1', 1, 5), audioDurationSec: 7.4 },
+    { ...makeDummyScene('s2', 2, 10), audioDurationSec: 4.2 },
+  ];
+
+  const expanded = syncScenesToAudio(scenes, {
+    autoExpand: true,
+    leadInPauseSec: 0.35,
+    tailPauseSec: 0.45,
+  });
+
+  assert.deepEqual(expanded.adjustedSceneIds, ['s1']);
+  assert.equal(expanded.overrunWarnings.length, 0);
+  // 0.35 + 7.4 + 0.45 = 8.2s for s1 + 10s for s2 = 18.2s
+  assert.ok(expanded.scenes[0].durationSec >= 8.1);
+  assert.equal(expanded.scenes[1].durationSec, 10);
+
+  const warned = syncScenesToAudio(scenes, {
+    autoExpand: false,
+    leadInPauseSec: 0.35,
+    tailPauseSec: 0.45,
+  });
+  assert.equal(warned.adjustedSceneIds.length, 0);
+  assert.equal(warned.overrunWarnings.length, 1);
+  assert.ok((warned.scenes[0].audioOverrunSec ?? 0) > 3);
 });

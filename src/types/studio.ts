@@ -52,12 +52,29 @@ export type StoryTone =
   | 'Documentary';
 
 export type VoicePersonality =
+  | 'warm'
+  | 'deep'
+  | 'reflective'
+  | 'calm'
+  | 'documentary'
+  | 'inspirational'
+  | 'serious'
+  | 'compassionate'
   | 'warm_reflective'
   | 'deep_authoritative'
   | 'calm_pastoral'
   | 'emotionally_expressive'
-  | 'documentary'
   | 'intimate_storytelling';
+
+export type GeminiTtsModel = 'gemini-3.8-flash-tts' | 'gemini-3.8-flash-lite-tts';
+
+export type DeliveryInstructionId =
+  | 'natural_storytelling'
+  | 'reverent'
+  | 'clear_pronunciation'
+  | 'appropriate_pauses'
+  | 'no_theatrical_exaggeration'
+  | 'no_robotic_delivery';
 
 export type GeminiTtsVoice = 'Charon' | 'Kore' | 'Puck' | 'Fenrir' | 'Zephyr';
 
@@ -233,6 +250,8 @@ export interface StoryBrief {
   voiceoverEnabled: boolean;
   voicePersonality: VoicePersonality;
   ttsVoice: GeminiTtsVoice;
+  ttsModel?: GeminiTtsModel;
+  language?: string;
   musicMode: 'auto' | 'manual';
   musicMood: MusicMood;
   advancedNotes?: string;
@@ -311,9 +330,20 @@ export interface Scene {
   startFrame: number;
   endFrame: number;
   durationFrames: number;
+  // Legacy & canonical separated display vs spoken fields
   narrationSegment: string;
   onScreenHeadline: string;
   bibleReference?: string;
+  captionText?: string;
+  narrationText?: string;
+  scriptureReference?: string;
+  spokenScriptureText?: string;
+  narrationStyle?: string;
+  voiceId?: GeminiTtsVoice;
+  narrationStartOffsetSec?: number; // lead-in breathing pause inside scene
+  narrationTailPauseSec?: number; // pause after spoken audio before next scene
+  narrationNeedsRegeneration?: boolean;
+  audioOverrunSec?: number;
   visualDescription: string;
   metaphor: VisualMetaphorId;
   cameraMovement: CameraMovement;
@@ -322,6 +352,62 @@ export interface Scene {
   beats: VisualBeat[];
   audioClipId?: string; // optional TTS or uploaded WAV stored in IndexedDB
   audioDurationSec?: number;
+}
+
+export interface AudioAssetRecord {
+  id: string; // matches IndexedDB clipId
+  sceneId: string;
+  filename: string;
+  sourceType: 'gemini_tts' | 'uploaded' | 'recorded';
+  voiceId: GeminiTtsVoice | 'custom';
+  language: string;
+  speechModel: GeminiTtsModel | 'custom';
+  textHash: string;
+  generationSettings: {
+    personality: VoicePersonality;
+    deliveryInstructions: DeliveryInstructionId[];
+    customDeliveryNotes?: string;
+    speakerMode: 'single' | 'multi';
+    secondaryVoiceId?: GeminiTtsVoice;
+  };
+  durationSec: number;
+  sampleRate: number;
+  mimeType: string;
+  status: 'approved' | 'stale' | 'failed';
+  createdAt: string;
+}
+
+export interface NarrationVersion {
+  versionId: string;
+  createdAt: string;
+  label: string;
+  voiceId: GeminiTtsVoice;
+  speechModel: GeminiTtsModel;
+  language: string;
+  personality: VoicePersonality;
+  sceneNarrations: {
+    sceneId: string;
+    narrationText: string;
+    spokenScriptureText?: string;
+    audioClipId?: string;
+    audioDurationSec?: number;
+  }[];
+}
+
+export interface RenderArtifactManifest {
+  artifactId: string;
+  createdAt: string;
+  rendererKind: 'native_canvas_ffmpeg' | 'openmontage_backend';
+  filename: string;
+  format: 'mp4' | 'webm';
+  resolution: ExportResolution;
+  fps: number;
+  durationSec: number;
+  sizeBytes: number;
+  hasNarrationTrack: boolean;
+  hasMusicTrack: boolean;
+  hasSfxTrack: boolean;
+  audioAssetIds: string[];
 }
 
 export interface VisualStyleConfig {
@@ -359,6 +445,15 @@ export interface AudioConfig {
   voiceoverEnabled: boolean;
   voicePersonality: VoicePersonality;
   ttsVoice: GeminiTtsVoice;
+  ttsModel?: GeminiTtsModel;
+  language?: string;
+  deliveryInstructions?: DeliveryInstructionId[];
+  customDeliveryNotes?: string;
+  multiSpeakerEnabled?: boolean;
+  secondaryTtsVoice?: GeminiTtsVoice;
+  autoSyncTimelineToAudio?: boolean;
+  normalizeNarration?: boolean;
+  duckMusicDuringNarration?: boolean;
   narrationSpeed: number; // 0.8 .. 1.25
   trimSilence: boolean;
   musicMood: MusicMood;
@@ -400,4 +495,7 @@ export interface Project {
   totalDurationSec: number;
   totalFrames: number;
   versions: ProjectVersion[];
+  audioManifest?: AudioAssetRecord[];
+  narrationVersions?: NarrationVersion[];
+  renderArtifacts?: RenderArtifactManifest[];
 }

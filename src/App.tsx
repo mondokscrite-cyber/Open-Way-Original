@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Project } from './types/studio';
-import { loadProjects, saveProjects } from './services/persistence';
+import { hydrateProject, loadProjects, saveProjects } from './services/persistence';
 import { HeaderNav, type StudioTab } from './components/HeaderNav';
 import { DashboardView } from './components/DashboardView';
 import { StoryCreatorView } from './components/StoryCreatorView';
@@ -43,8 +43,9 @@ export default function App() {
   };
 
   const handleProjectCreated = (created: Project) => {
-    setProjects((prev) => [created, ...prev]);
-    setActiveProjectId(created.id);
+    const hydrated = hydrateProject(created);
+    setProjects((prev) => [hydrated, ...prev]);
+    setActiveProjectId(hydrated.id);
     setActiveTab('review');
   };
 

@@ -236,3 +236,85 @@ export function formatFramesTimecode(frame: number, fps = FPS): string {
   const secs = totalSec % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}:${String(remFrames).padStart(2, '0')}`;
 }
+
+export interface AudioSyncOptions {
+  autoExpand?: boolean;
+  leadInPauseSec?: number;
+  tailPauseSec?: number;
+  narrationSpeed?: number;
+}
+
+/**
+ * Synchronizes scene timings against actual generated/measured narration audio duration.
+ * Never truncates spoken audio; either expands the scene duration (default) or flags audioOverrunSec.
+ */
+export function syncScenesToAudio(
+  scenes: Scene[],
+  options: AudioSyncOptions = {}
+): {
+  scenes: Scene[];
+  totalFrames: number;
+  totalDurationSec: number;
+  adjustedSceneIds: string[];
+  overrunWarnings: { sceneId: string; sceneOrder: number; overrunSec: number }[];
+} {
+  const autoExpand = options.autoExpand ?? true;
+  const defaultLeadIn = options.leadInPauseSec ?? 0.35;
+  const defaultTail = options.tailPauseSec ?? 0.45;
+  const speed = Math.max(0.75, Math.min(1.35, options.narrationSpeed ?? 1.0));
+
+  const adjustedSceneIds: string[] = [];
+  const overrunWarnings: { sceneId: string; sceneOrder: number; overrunSec: number }[] = [];
+
+  const updated = scenes.map((scene) => {
+    const rawClipDur = scene.audioDurationSec;
+    if (!rawClipDur || rawClipDur <= 0) {
+      return { ...scene, audioOverrunSec: 0 };
+    }
+
+    const leadIn = scene.narrationStartOffsetSec ?? defaultLeadIn;
+    const tail = scene.narrationTailPauseSec ?? defaultTail;
+    const spokenPlaySec = rawClipDur / speed;
+    const requiredSec = Math.round((leadIn + spokenPlaySec + tail) * 10) / 10;
+
+    if (requiredSec > scene.durationSec + 0.05) {
+      if (autoExpand) {
+        adjustedSceneIds.push(scene.id);
+        return {
+          ...scene,
+          narrationStartOffsetSec: leadIn,
+          narrationTailPauseSec: tail,
+          durationSec: requiredSec,
+          audioOverrunSec: 0,
+        };
+      }
+      const overrun = Math.round((requiredSec - scene.durationSec) * 100) / 100;
+      overrunWarnings.push({
+        sceneId: scene.id,
+        sceneOrder: scene.sceneOrder,
+        overrunSec: overrun,
+      });
+      return {
+        ...scene,
+        narrationStartOffsetSec: leadIn,
+        narrationTailPauseSec: tail,
+        audioOverrunSec: overrun,
+      };
+    }
+
+    return {
+      ...scene,
+      narrationStartOffsetSec: leadIn,
+      narrationTailPauseSec: tail,
+      audioOverrunSec: 0,
+    };
+  });
+
+  const timeline = recalculateTimeline(updated);
+  return {
+    ...timeline,
+    adjustedSceneIds,
+    overrunWarnings,
+  };
+}
+

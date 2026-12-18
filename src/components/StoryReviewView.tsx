@@ -50,6 +50,23 @@ export function StoryReviewView({
       [field]: value,
     };
     const theologicalValidation = auditStoryTheology(nextStoryBase);
+
+    const scriptChanged =
+      field === 'fullNarrationScript' &&
+      value.trim() !== project.story.fullNarrationScript.trim();
+
+    const nextScenes = scriptChanged
+      ? project.scenes.map((scene) =>
+          scene.audioClipId ? { ...scene, narrationNeedsRegeneration: true } : scene
+        )
+      : project.scenes;
+
+    const nextManifest = scriptChanged
+      ? (project.audioManifest || []).map((rec) =>
+          rec.status === 'approved' ? { ...rec, status: 'stale' as const } : rec
+        )
+      : project.audioManifest;
+
     onUpdateProject({
       ...project,
       title: field === 'title' ? value : project.title,
@@ -58,6 +75,8 @@ export function StoryReviewView({
         ...nextStoryBase,
         theologicalValidation,
       },
+      scenes: nextScenes,
+      audioManifest: nextManifest,
     });
   };
 
@@ -91,19 +110,35 @@ export function StoryReviewView({
     try {
       const patch = await reviseStorySection(project, action);
 
+      const staleClipIds = new Set<string>();
       const updatedScenes = project.scenes.map((scene) => {
         const match = patch.updatedSceneNarrations?.find(
           (u) => u.sceneOrder === scene.sceneOrder
         );
         if (!match) return scene;
+        const nextNarration = match.narrationSegment || scene.narrationSegment;
+        const nextCaption = match.onScreenHeadline
+          ? match.onScreenHeadline.toUpperCase()
+          : scene.onScreenHeadline;
+        const narrationChanged =
+          nextNarration.trim() !== (scene.narrationText ?? scene.narrationSegment).trim();
+        if (narrationChanged && scene.audioClipId) {
+          staleClipIds.add(scene.audioClipId);
+        }
         return {
           ...scene,
-          narrationSegment: match.narrationSegment || scene.narrationSegment,
-          onScreenHeadline: match.onScreenHeadline
-            ? match.onScreenHeadline.toUpperCase()
-            : scene.onScreenHeadline,
+          narrationSegment: nextNarration,
+          narrationText: nextNarration,
+          onScreenHeadline: nextCaption,
+          captionText: nextCaption,
+          narrationNeedsRegeneration:
+            narrationChanged && scene.audioClipId ? true : scene.narrationNeedsRegeneration,
         };
       });
+
+      const nextManifest = (project.audioManifest || []).map((rec) =>
+        staleClipIds.has(rec.id) ? { ...rec, status: 'stale' as const } : rec
+      );
 
       const nextStoryBase = {
         ...project.story,
@@ -113,7 +148,9 @@ export function StoryReviewView({
           patch.biblicalFoundationSummary || project.story.biblicalFoundationSummary,
         historicalContext: patch.historicalContext || project.story.historicalContext,
         storySummary: patch.storySummary || project.story.storySummary,
-        fullNarrationScript: updatedScenes.map((s) => s.narrationSegment).join(' '),
+        fullNarrationScript: updatedScenes
+          .map((s) => s.narrationText ?? s.narrationSegment)
+          .join(' '),
       };
 
       onUpdateProject({
@@ -124,6 +161,7 @@ export function StoryReviewView({
           theologicalValidation: auditStoryTheology(nextStoryBase),
         },
         scenes: updatedScenes,
+        audioManifest: nextManifest,
       });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Revision request failed.');

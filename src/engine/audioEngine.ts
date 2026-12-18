@@ -92,6 +92,10 @@ export function scheduleProjectAudioGraph(
   const ambienceTrack = getTrackSetting(tracks, 'ambience');
   const sfxTrack = getTrackSetting(tracks, 'sfx');
   const transTrack = getTrackSetting(tracks, 'transitions');
+  const speed = Math.max(0.75, Math.min(1.35, project.audioConfig.narrationSpeed || 1));
+
+  // Track active narration intervals [absStartSec, absEndSec] for music ducking
+  const narrationWindows: { start: number; end: number }[] = [];
 
   // 1. NARRATION TRACK
   if (project.audioConfig.voiceoverEnabled && !narrationTrack.muted && narrationTrack.volume > 0) {
@@ -102,40 +106,53 @@ export function scheduleProjectAudioGraph(
     if (decoded.masterNarration) {
       const src = ctx.createBufferSource();
       src.buffer = decoded.masterNarration;
-      src.playbackRate.value = project.audioConfig.narrationSpeed || 1;
+      src.playbackRate.value = speed;
       src.connect(narGain);
-      if (startOffsetSec < decoded.masterNarration.duration) {
-        src.start(playbackStartContextTime, startOffsetSec);
+      const dur = decoded.masterNarration.duration / speed;
+      narrationWindows.push({ start: 0, end: Math.min(totalSec, dur) });
+      if (startOffsetSec < dur) {
+        src.start(playbackStartContextTime, startOffsetSec * speed);
         activeNodes.push(src);
       }
     } else {
+      let prevSpeechEndSec = 0;
       for (const scene of project.scenes) {
         const clip = decoded.sceneClips.get(scene.id);
         if (!clip) continue;
-        const sceneEnd = scene.startTimeSec + clip.duration;
-        if (sceneEnd <= startOffsetSec) continue;
+        const leadIn = scene.narrationStartOffsetSec ?? 0.35;
+        const rawStart = scene.startTimeSec + leadIn;
+        // Guarantee zero overlapping speech segments across adjacent scenes
+        const speechStart = Math.max(rawStart, prevSpeechEndSec + 0.08);
+        const clipPlayDur = clip.duration / speed;
+        const speechEnd = speechStart + clipPlayDur;
+        prevSpeechEndSec = speechEnd;
+
+        narrationWindows.push({ start: speechStart, end: speechEnd });
+        if (speechEnd <= startOffsetSec) continue;
 
         const src = ctx.createBufferSource();
         src.buffer = clip;
-        src.playbackRate.value = project.audioConfig.narrationSpeed || 1;
+        src.playbackRate.value = speed;
         src.connect(narGain);
 
-        if (startOffsetSec <= scene.startTimeSec) {
-          const delay = scene.startTimeSec - startOffsetSec;
+        if (startOffsetSec <= speechStart) {
+          const delay = speechStart - startOffsetSec;
           src.start(playbackStartContextTime + delay, 0);
         } else {
-          const offsetInClip = startOffsetSec - scene.startTimeSec;
-          src.start(playbackStartContextTime, offsetInClip);
+          const offsetInClip = (startOffsetSec - speechStart) * speed;
+          if (offsetInClip < clip.duration) {
+            src.start(playbackStartContextTime, offsetInClip);
+          }
         }
         activeNodes.push(src);
       }
     }
   }
 
-  // 2. BACKGROUND MUSIC (Contextual Emotional Progression)
+  // 2. BACKGROUND MUSIC (Contextual Emotional Progression + Automatic Narration Ducking)
   if (!musicTrack.muted && musicTrack.volume > 0) {
     const musicGain = ctx.createGain();
-    const baseVol = musicTrack.volume * 0.36;
+    const baseVol = musicTrack.volume * 0.34;
     const fadeInEnd = Math.max(0.05, musicTrack.fadeInSec - startOffsetSec);
     const fadeOutStart = Math.max(0, totalSec - musicTrack.fadeOutSec - startOffsetSec);
 
@@ -147,7 +164,24 @@ export function scheduleProjectAudioGraph(
       musicGain.gain.setValueAtTime(baseVol, playbackStartContextTime + fadeOutStart);
       musicGain.gain.linearRampToValueAtTime(0.0001, playbackStartContextTime + remainingSec);
     }
-    musicGain.connect(masterGain);
+
+    const duckGain = ctx.createGain();
+    duckGain.gain.setValueAtTime(1.0, playbackStartContextTime);
+    if (project.audioConfig.duckMusicDuringNarration !== false && narrationWindows.length > 0) {
+      for (const win of narrationWindows) {
+        if (win.end <= startOffsetSec) continue;
+        const duckStart = Math.max(0, win.start - startOffsetSec);
+        const duckEnd = Math.max(duckStart + 0.1, win.end - startOffsetSec);
+        const rampInStart = Math.max(0, duckStart - 0.2);
+        duckGain.gain.setValueAtTime(1.0, playbackStartContextTime + rampInStart);
+        duckGain.gain.linearRampToValueAtTime(0.48, playbackStartContextTime + duckStart + 0.05);
+        duckGain.gain.setValueAtTime(0.48, playbackStartContextTime + duckEnd);
+        duckGain.gain.linearRampToValueAtTime(1.0, playbackStartContextTime + duckEnd + 0.35);
+      }
+    }
+
+    musicGain.connect(duckGain);
+    duckGain.connect(masterGain);
 
     scheduleMusicalProgression(
       ctx,
@@ -518,11 +552,47 @@ export class LiveAudioPlayer {
 }
 
 /**
- * Offline multi-track audio mixer producing a genuine stereo WAV Blob for video export.
+ * Plays a single WAV/MP3 Blob for quick scene auditioning or voice preview.
+ */
+export class SingleClipAudioPlayer {
+  private audioEl: HTMLAudioElement | null = null;
+  private objectUrl: string | null = null;
+
+  play(blob: Blob, onEnded?: () => void): void {
+    this.stop();
+    const url = URL.createObjectURL(blob);
+    this.objectUrl = url;
+    const el = new Audio(url);
+    this.audioEl = el;
+    el.onended = () => {
+      this.stop();
+      onEnded?.();
+    };
+    void el.play().catch(() => {
+      this.stop();
+      onEnded?.();
+    });
+  }
+
+  stop(): void {
+    if (this.audioEl) {
+      this.audioEl.pause();
+      this.audioEl.src = '';
+      this.audioEl = null;
+    }
+    if (this.objectUrl) {
+      URL.revokeObjectURL(this.objectUrl);
+      this.objectUrl = null;
+    }
+  }
+}
+
+/**
+ * Offline multi-track audio mixer producing a genuine frame-aligned stereo WAV Blob for video export.
  */
 export async function renderProjectAudioToWav(project: Project): Promise<Blob> {
   const sampleRate = 44100;
-  const totalSec = Math.max(1, project.totalDurationSec);
+  const totalSec = Math.max(1, project.totalFrames / 30 || project.totalDurationSec);
   const length = Math.ceil(totalSec * sampleRate);
   const offline = new OfflineAudioContext(2, length, sampleRate);
 
