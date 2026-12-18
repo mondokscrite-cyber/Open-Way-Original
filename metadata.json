@@ -1,0 +1,6 @@
+{
+  "name": "THE WAY — Christ-Centered Storytelling Studio",
+  "description": "An AI-powered Christ-centered cinematic storytelling, motion-graphics, and video production studio.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

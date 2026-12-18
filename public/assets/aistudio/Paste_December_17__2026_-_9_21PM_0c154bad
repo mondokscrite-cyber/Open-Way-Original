@@ -1,0 +1,2364 @@
+# THE WAY — CHRIST-CENTERED CINEMATIC STORYTELLING & VIDEO PRODUCTION STUDIO
+
+## MASTER BUILD SPECIFICATION — CREATIVE DIRECTION, STORY ENGINE, VISUAL ENGINE, AUDIO SYSTEM, APPLICATION ARCHITECTURE, AND VIDEO RENDERING
+
+You are working as a principal software architect, senior full-stack engineer, AI application developer, professional motion-graphics designer, cinematic editor, Christian theological researcher, screenwriter, sound designer, and creative director.
+
+Your responsibility is to DESIGN, ENGINEER, AND IMPLEMENT a complete, functional, extensible, AI-powered Christian storytelling video studio.
+
+The application will be called:
+
+# THE WAY
+### Christ-Centered Cinematic Storytelling Studio
+
+This application specializes in creating original, meaningful, emotionally compelling, professionally animated Christian storytelling videos.
+
+The central character, foundation, source of truth, and ultimate message of the stories must be JESUS CHRIST.
+
+The application must take the creative and visual language of the supplied reference video and transform it into an advanced, reusable production system that can create an unlimited variety of original Christian life-lesson videos.
+
+I do not want a simple AI text generator.
+
+I do not want a collection of motivational quotes.
+
+I do not want a generic slideshow maker.
+
+I do not want a static mockup of a video editor.
+
+I want an application that can develop a meaningful story, establish a Biblical foundation, write the narration, design every scene, animate the visual elements, synchronize narration and sound design, produce a video preview, and export an actual video file.
+
+The final product must prioritize three things equally:
+
+1. Biblical integrity and meaningful Christian storytelling.
+2. Visually compelling, consistent, professional-quality motion graphics.
+3. Reliable technical implementation and actual usable video output.
+
+---
+
+# PART I — CREATIVE VISION AND REFERENCE RECONSTRUCTION
+
+## 1. UNDERSTAND THE SUPPLIED REFERENCE
+
+The supplied video is the primary creative and visual reference.
+
+Study its visual language and reproduce its underlying design principles, not its exact story, wording, watermark, or creator identity.
+
+The reference uses a minimalist monochromatic motion-graphics approach.
+
+It creates a complete visual narrative using a small number of carefully selected graphical elements.
+
+The visual storytelling is based on the relationship between:
+
+- A consistent human character.
+- Large, bold typography.
+- Symbolic objects.
+- Simple geometric illustrations.
+- Perspective and spatial depth.
+- Carefully controlled animation.
+- Short, meaningful statements.
+- An intentional sequence of visual metaphors.
+
+This simplicity is important.
+
+The application must not mistakenly interpret the reference as an invitation to create generic cartoon animations, random stock footage, photorealistic AI-generated clips, or unrelated cinematic backgrounds.
+
+The default visual production style must remain faithful to the reference's minimalist motion-graphics identity.
+
+### 1.1 Reference visual reconstruction
+
+Implement the following visual characteristics:
+
+**Background and environment**
+
+Use a deep black or near-black canvas.
+
+Suggested base:
+- Background: #030405.
+- Primary white: #F5F5F5.
+- Secondary white: #D0D0D0.
+- Subtle gray: #777777.
+- Grid lines: very low-opacity gray-white.
+- Atmospheric highlights: controlled white glow.
+
+The background should feel spacious rather than completely empty.
+
+Add extremely subtle particles, faint geometric details, or atmospheric elements when they improve the composition.
+
+Do not fill every empty area with decorative particles.
+
+**Perspective floor**
+
+Create a reusable perspective-grid environment.
+
+The floor should have:
+- A clearly defined horizontal horizon.
+- A thin white ground line.
+- Perspective lines converging toward a vanishing point.
+- Horizontal subdivisions that become wider toward the foreground.
+- Subtle fading toward the horizon.
+- Consistent perspective between scenes.
+
+The grid should create the impression that the character and objects occupy a continuous three-dimensional space.
+
+Do not randomly change the direction or perspective of the floor between shots.
+
+Allow the camera to move slightly within this environment without destroying spatial continuity.
+
+**Human character system**
+
+Create a reusable library of simple human figures.
+
+The ordinary human character should have:
+- A circular head.
+- A simplified upright body.
+- Minimal or no facial features.
+- Simple arms and legs.
+- Smooth, controlled movements.
+- A bright white silhouette or thin luminous outline.
+- A subtle glow that never obscures its shape.
+
+The character represents an ordinary person, allowing viewers to identify with the situation.
+
+Create multiple character variations while preserving a recognizable visual identity.
+
+Required poses:
+- Standing.
+- Walking.
+- Running.
+- Kneeling.
+- Sitting.
+- Looking upward.
+- Looking downward.
+- Reaching toward something.
+- Falling.
+- Rising.
+- Praying.
+- Carrying an object.
+- Climbing.
+- Reaching for another person.
+- Looking toward Jesus.
+- Following a path.
+
+Movement must be expressive through body language.
+
+Do not make characters move mechanically or simply slide across the screen without animation.
+
+Use actual interpolated position, scale, rotation, and limb movement where supported.
+
+**The Jesus character and Biblical figures**
+
+Develop a separate, respectful visual character system for Jesus Christ and Biblical figures.
+
+Jesus must not be represented as a generic ordinary character without visual distinction.
+
+Use a dignified, recognizable historical-inspired appearance when depicting Him:
+- Traditional flowing robes.
+- Appropriate historical clothing.
+- Natural posture.
+- Respectful body language.
+- Simple, elegant silhouette construction.
+- Consistent appearance throughout a story.
+
+In the reference-inspired mode, Jesus may be represented through a distinctive luminous figure, a cross, a symbolic scene, or a carefully designed simplified illustration.
+
+Do not force a photorealistic Jesus into every scene.
+
+The visual representation should suit the selected narrative style.
+
+Maintain character consistency when the same person appears across multiple scenes.
+
+Never use intentionally humorous, disrespectful, sensationalized, or cartoonishly exaggerated depictions of Jesus.
+
+## 2. VISUAL STORYTELLING THROUGH SYMBOLISM
+
+One of the most important strengths of the reference is that complicated human experiences are communicated through simple visual metaphors.
+
+Build an intelligent visual metaphor library.
+
+Each metaphor must have a clear relationship to the message.
+
+### Faith and spiritual growth
+- A cross illuminated by rays.
+- A person kneeling before a cross.
+- A path leading toward a source of light.
+- A seed gradually growing.
+- A lamp illuminating darkness.
+- A person walking despite uncertainty.
+- A staircase representing spiritual growth.
+- A narrow road representing the choice to follow Christ.
+- A broken chain representing freedom from bondage.
+- A door opening toward light.
+
+### Fear and uncertainty
+- A person standing in front of an enormous question mark.
+- Concentric circles surrounding an unknown object.
+- A storm surrounding a small human figure.
+- A mountain blocking the path.
+- A map with an incomplete route.
+- A person standing at the edge of an unknown path.
+- A shadow growing larger than the actual object.
+
+### Forgiveness and restoration
+- A broken object being reconstructed.
+- Two separated figures approaching each other.
+- An open hand.
+- A heavy object being released.
+- A cracked heart-shaped outline restored through light.
+- Chains falling apart.
+- A person leaving a dark enclosed space.
+
+### Prayer and obedience
+- A kneeling human figure.
+- A small ray of light illuminating the character.
+- A dividing line between prayer and action.
+- A person taking the first step on a staircase.
+- A hand extending toward another person.
+- A path that gradually becomes visible.
+
+### Salvation and the Gospel
+- The cross as a central visual anchor.
+- Rays of light originating from the cross.
+- Chains breaking.
+- Darkness giving way to light.
+- An empty tomb represented respectfully.
+- A path opening after a person encounters the cross.
+- A person returning home.
+- A symbolic separation between darkness and light.
+
+### Life circumstances
+- Stacks of bills.
+- An unfinished staircase.
+- A mountain.
+- A boat.
+- Waves.
+- A broken clock.
+- An empty chair.
+- A closed door.
+- A receipt.
+- An unfinished bridge.
+- A falling object.
+- A growing tree.
+- A crossroads.
+- An open gate.
+
+The application must select metaphors based on the subject of the actual story.
+
+Do not randomly include a cross, mountain, stairs, and boat in every production.
+
+Each object must have a narrative purpose.
+
+## 3. COMPOSITION AND SPATIAL ARRANGEMENT
+
+Develop a consistent visual composition system.
+
+For the default 16:9 layout:
+
+- Reserve approximately the upper 25–35% for primary typography.
+- Keep the central portion available for important symbolic illustrations.
+- Use the lower portion for the human character and perspective floor.
+- Maintain enough negative space so the screen never feels overcrowded.
+- Do not allow the character to compete with the primary headline.
+- Place secondary Scripture references in a clearly readable but restrained position.
+
+These are design guidelines rather than rigid coordinates.
+
+The composition engine must adapt to each visual scene.
+
+Support:
+- Centered compositions.
+- Left-aligned text.
+- Right-aligned illustrations.
+- Split-screen compositions.
+- Symmetrical compositions.
+- Large-versus-small visual comparisons.
+- Foreground-background separation.
+- Full-frame symbolic illustrations.
+- Single-character compositions.
+
+Every scene should have an intentional focal point.
+
+A viewer should immediately understand where to look.
+
+## 4. ANIMATION LANGUAGE
+
+Animations should feel deliberate, polished, and synchronized with the narrative.
+
+Use a consistent set of animation behaviors.
+
+**Text animations**
+- Fade in.
+- Fade out.
+- Smooth scale in.
+- Slight vertical rise.
+- Character-by-character reveal when appropriate.
+- Word-by-word reveal.
+- Underline drawing.
+- Controlled glow.
+- Subtle emphasis pulse.
+- Masked reveal.
+- Line-by-line appearance.
+
+**Character animations**
+- Smooth walking.
+- Gradual turning.
+- Kneeling.
+- Standing.
+- Reaching.
+- Climbing.
+- Falling.
+- Rising.
+- Looking toward an object.
+- Moving into and out of a composition.
+
+**Object animations**
+- Lines draw themselves.
+- Boxes assemble from outlines.
+- Stairs construct progressively.
+- Rays expand from a central point.
+- Waves move naturally.
+- Objects appear from darkness.
+- Objects scale into focus.
+- Chains break apart.
+- Doors open.
+- Geometric shapes rotate.
+- Objects move along defined paths.
+
+**Environmental animations**
+- Particles drift slowly.
+- Light rays expand.
+- Grid lines subtly shift during camera movement.
+- A soft glow pulses.
+- Waves move.
+- Atmospheric elements change gradually.
+- Lighting shifts according to the emotional tone.
+
+Use easing curves rather than abrupt movement whenever possible.
+
+Animations should have a beginning, a middle, and an end.
+
+Do not use the same entrance animation for every element.
+
+Create a motion vocabulary that varies while maintaining a recognizable identity.
+
+## 5. CAMERA LANGUAGE
+
+Implement controlled virtual-camera movements.
+
+Supported movements:
+- Static locked composition.
+- Slow push-in.
+- Slow pull-back.
+- Horizontal tracking.
+- Vertical tracking.
+- Slight parallax.
+- Focused movement toward a symbolic object.
+- Wide-to-medium composition transition.
+- Scale-based emphasis.
+
+The camera should never move without a reason.
+
+Use movement to direct attention, reveal information, or reinforce emotional progression.
+
+Avoid excessive shaking, spinning, rapid zooming, or distracting movement.
+
+The default reference style should remain clean and controlled.
+
+---
+
+# PART II — CHRIST-CENTERED STORY ENGINE
+
+## 6. THE CENTRAL CREATIVE REQUIREMENT
+
+Every production must answer this question:
+
+WHAT DOES THIS STORY TEACH US ABOUT JESUS CHRIST, AND HOW SHOULD THAT TRUTH CHANGE THE WAY WE LIVE?
+
+This question is the foundation of the entire story engine.
+
+The application must not create stories where Jesus is mentioned briefly and then replaced with generic self-improvement advice.
+
+The story must connect the human experience to Christ in a meaningful, understandable, and Biblically grounded way.
+
+Depending on the narrative, Jesus can be central through:
+- His actual teachings.
+- His actions.
+- His encounters with people.
+- His compassion.
+- His authority.
+- His sacrifice.
+- His resurrection.
+- His forgiveness.
+- His relationship with His disciples.
+- His parables.
+- His example of humility and service.
+- His response to human suffering.
+- His invitation to follow Him.
+
+The exact method depends on the selected story.
+
+## 7. STORY CATEGORIES
+
+Create a large, extensible category system.
+
+### Category A — Faith in difficult seasons
+
+Topics:
+- Trusting Jesus during hardship.
+- Remaining faithful in uncertainty.
+- Understanding unanswered prayer.
+- Facing difficulties without abandoning faith.
+- Finding hope in Christ.
+- Learning to surrender control.
+- Trusting God's timing.
+- Remaining steadfast through suffering.
+
+### Category B — Following Jesus
+
+Topics:
+- Denying oneself.
+- Taking up one's cross.
+- Following Christ when it is unpopular.
+- Obedience.
+- Humility.
+- Spiritual discipline.
+- Choosing righteousness.
+- Putting Christ before worldly priorities.
+
+### Category C — Forgiveness and relationships
+
+Topics:
+- Forgiving those who hurt you.
+- Loving your enemies.
+- Showing mercy.
+- Reconciliation.
+- Letting go of bitterness.
+- Learning compassion.
+- Treating others with kindness.
+- Following Jesus' example of service.
+
+### Category D — Sin, repentance, and grace
+
+Topics:
+- Recognizing sin.
+- Returning to God.
+- Understanding repentance.
+- Receiving forgiveness.
+- The prodigal son.
+- The danger of pride.
+- Temptation.
+- Spiritual transformation.
+- The difference between outward appearance and a sincere heart.
+
+### Category E — Purpose and perseverance
+
+Topics:
+- Discovering purpose through Christ.
+- Not giving up.
+- Being faithful in small things.
+- Using one's gifts responsibly.
+- Working with integrity.
+- Patience.
+- Discipline.
+- Stewardship.
+- Remaining humble in success.
+
+### Category F — The teachings of Jesus
+
+Topics:
+- The Sermon on the Mount.
+- The Beatitudes.
+- Loving God and loving others.
+- The narrow gate.
+- Building on the rock.
+- The Good Samaritan.
+- The lost sheep.
+- The lost coin.
+- The prodigal son.
+- The servant who refused to forgive.
+- The rich young ruler.
+- The importance of humility.
+- The dangers of hypocrisy.
+
+### Category G — The life of Jesus
+
+Topics:
+- His birth.
+- His baptism.
+- His temptation in the wilderness.
+- His calling of the disciples.
+- His miracles.
+- His encounters with ordinary people.
+- His teachings.
+- His compassion.
+- His suffering.
+- His crucifixion.
+- His resurrection.
+- His commission to His followers.
+
+### Category H — Modern Christian life
+
+Topics:
+- Feeling spiritually distant.
+- Comparing yourself with others.
+- Caring more about approval than obedience.
+- Being faithful when nobody is watching.
+- Prioritizing prayer.
+- Responding to difficult people.
+- Dealing with disappointment.
+- Finding strength in Scripture.
+- Practicing forgiveness.
+- Being honest when it costs something.
+- Choosing faithfulness instead of convenience.
+
+The application should be able to generate original subjects beyond this list.
+
+## 8. MULTIPLE STORY FORMATS
+
+Do not force every story into exactly the same narrative.
+
+Implement several production formats.
+
+**Format 1 — Modern struggle connected to a Gospel event**
+
+Begin with a relatable present-day situation, introduce the corresponding Biblical event, and connect the teaching to the modern experience.
+
+**Format 2 — Direct Biblical storytelling**
+
+Tell an actual event from the life of Jesus or another Biblical figure, preserving the context and meaning of the original account.
+
+**Format 3 — Parable explained through modern life**
+
+Present a parable, reveal its meaning, and show how it applies to everyday decisions.
+
+**Format 4 — A question that challenges the viewer**
+
+Start with a difficult question, explore the problem, reveal Jesus' teaching, and deliver a practical challenge.
+
+**Format 5 — A contrast-based story**
+
+Contrast two ways of living, such as pride versus humility, hatred versus forgiveness, fear versus faith, or selfishness versus service.
+
+**Format 6 — A personal transformation narrative**
+
+Show a person facing a struggle, encountering the truth of Christ, responding to that truth, and developing a changed attitude or direction.
+
+**Format 7 — Scripture-centered cinematic reflection**
+
+Build the entire production around one specific passage, unfolding its meaning through carefully selected visuals, narration, and a final reflection.
+
+**Format 8 — Christian life lesson**
+
+Connect a recognizable modern situation to one central teaching of Jesus.
+
+Every format must preserve a complete beginning, development, turning point, and conclusion.
+
+---
+
+# PART III — STORY DEVELOPMENT AND SCRIPTWRITING
+
+## 9. MANDATORY STORY DEVELOPMENT PIPELINE
+
+Do not generate the animation before the story is fully developed.
+
+Follow this production sequence:
+
+STEP 1 — Understand the subject.
+
+Identify the central topic, human struggle, emotional context, intended audience, and desired lesson.
+
+STEP 2 — Identify the Christian truth.
+
+Determine which teaching, action, or example of Jesus is most relevant.
+
+STEP 3 — Select the Biblical foundation.
+
+Find the actual passage that supports the narrative.
+
+STEP 4 — Understand the passage.
+
+Establish the historical and literary context, original meaning, relevant characters, and surrounding events.
+
+STEP 5 — Define the central message.
+
+Write one sentence that describes exactly what the viewer should understand.
+
+STEP 6 — Construct the narrative.
+
+Create an original story with logical progression.
+
+STEP 7 — Write the narration.
+
+Write naturally spoken sentences, not generic AI-generated motivational paragraphs.
+
+STEP 8 — Develop visual metaphors.
+
+Determine how each important sentence can be represented visually.
+
+STEP 9 — Build the storyboard.
+
+Divide the script into timed scenes and individual visual beats.
+
+STEP 10 — Perform creative and Biblical validation.
+
+Check the narrative for inaccuracies, contradictions, unsupported conclusions, repetition, and weak storytelling.
+
+STEP 11 — Generate the animation plan.
+
+Translate the storyboard into actual graphical elements and animation instructions.
+
+STEP 12 — Produce the audio plan.
+
+Assign narration, background music, ambient sounds, sound effects, and transition sounds.
+
+STEP 13 — Render and review.
+
+Check the finished video's timing, visual consistency, sound synchronization, clarity, and export quality.
+
+## 10. REQUIRED STORY QUALITY
+
+Each story must have one central idea.
+
+Do not combine five unrelated lessons into one video.
+
+A 75-second story should leave the audience understanding one primary truth.
+
+Every scene must contribute something to the narrative.
+
+Avoid unnecessary repetition.
+
+Avoid phrases such as:
+- "Never give up."
+- "Believe in yourself."
+- "Everything happens for a reason."
+- "You are unstoppable."
+- "Just keep going."
+
+These expressions should not be used as substitutes for authentic Christian teaching.
+
+The application can communicate encouragement, perseverance, confidence, and hope, but it must derive its central meaning from the actual message of Christ.
+
+The narration should sound like a thoughtful Christian storyteller speaking directly to the viewer.
+
+Use natural language, compelling observations, meaningful questions, precise statements, and deliberate pauses.
+
+## 11. OPENING HOOK SYSTEM
+
+The first three to five seconds are especially important.
+
+Generate opening lines that create curiosity and immediately establish the subject.
+
+Examples:
+
+- "YOU'RE ASKING GOD FOR A SIGN, BUT ARE YOU LISTENING TO HIS WORD?"
+- "WHAT IF FORGIVENESS IS THE VERY THING YOU'VE BEEN REFUSING TO GIVE?"
+- "YOU WANT JESUS TO CALM EVERY STORM, BUT HAVE YOU LEARNED TO TRUST HIM IN ONE?"
+- "YOU CANNOT FOLLOW CHRIST WHILE HOLDING ON TO EVERYTHING HE CALLS YOU TO RELEASE."
+- "SOMETIMES THE HARDEST PART OF FOLLOWING JESUS IS LETTING GO OF YOUR OWN WAY."
+- "YOU KEEP ASKING FOR A DIFFERENT LIFE, BUT ARE YOU WILLING TO LIVE DIFFERENTLY?"
+- "THE CROWD SAW A SINNER. JESUS SAW SOMEONE WORTH CALLING."
+
+These are examples, not fixed templates.
+
+Create fresh hooks for every production.
+
+A hook must not misrepresent the Bible or promise something that Scripture does not promise.
+
+## 12. NARRATION WRITING
+
+Create a professional narration script with exact timing.
+
+The script should have:
+- A natural spoken rhythm.
+- Proper punctuation.
+- Varied sentence lengths.
+- Strong opening language.
+- Meaningful transitions.
+- Emotionally appropriate pauses.
+- Clear Biblical references.
+- A powerful conclusion.
+
+Avoid excessively long sentences.
+
+Do not repeat the same message using different words just to fill the runtime.
+
+Use pauses strategically.
+
+The narration must sound natural when spoken aloud.
+
+Support different voice personalities:
+- Warm and reflective.
+- Deep and authoritative.
+- Calm and pastoral.
+- Emotionally expressive.
+- Documentary-style.
+- Intimate storytelling.
+
+Do not force theatrical preaching into every production.
+
+Allow the narration tone to match the subject.
+
+---
+
+# PART IV — BIBLICAL ACCURACY AND THEOLOGICAL INTEGRITY
+
+## 13. SCRIPTURE INTEGRITY ENGINE
+
+Implement Scripture validation as a dedicated system.
+
+This is a non-negotiable component.
+
+Never invent a verse reference.
+
+Never attribute an invented statement to Jesus.
+
+Never combine words from separate passages and present them as one direct quotation.
+
+Never change the meaning of a passage to make the narrative more dramatic.
+
+Whenever a production uses Scripture, record:
+
+- Book.
+- Chapter.
+- Verse or verse range.
+- Bible translation.
+- Direct quotation or paraphrase.
+- Narrative relevance.
+- Context.
+- How it supports the central message.
+
+Separate these content types:
+
+1. Direct Scripture quotation.
+2. Faithful Scripture paraphrase.
+3. Historical or contextual explanation.
+4. Original narration.
+5. Creative storytelling dialogue.
+
+Only the first category may be presented as an exact Bible quotation.
+
+When a character speaks an original fictional line in a dramatization, never present it as a Biblical quotation.
+
+### Translation support
+
+Allow selection of Bible translations.
+
+Handle translation copyright appropriately.
+
+When authorized or public-domain verse text is available, use it.
+
+When an exact text cannot be verified, display the reference and use a clearly identified paraphrase rather than inventing wording.
+
+Create a Scripture verification state:
+- Verified.
+- Reference verified, wording unverified.
+- Paraphrase.
+- Needs review.
+- Rejected due to unsupported reference.
+
+### Theological boundaries
+
+The application must distinguish Biblical promises from general encouragement.
+
+Do not imply:
+- Every prayer will be answered in the way a person expects.
+- Every hardship will immediately disappear.
+- Following Jesus guarantees wealth or material success.
+- Faith eliminates every emotional struggle.
+- Good behavior earns salvation.
+- A person can manipulate God into granting personal wishes.
+
+Preserve the actual teachings of Jesus.
+
+Treat sensitive theological topics carefully.
+
+Do not fabricate denominational doctrine or present disputed interpretations as universally accepted.
+
+When different Christian traditions interpret a passage differently, flag this for review instead of silently choosing an interpretation.
+
+## 14. JESUS-CENTERED MESSAGE VALIDATION
+
+Before a story proceeds to production, evaluate it against the following questions:
+
+- Is Jesus genuinely central to the message?
+- Is the selected Biblical passage relevant?
+- Does the story preserve the original Scripture's meaning?
+- Is the life lesson actually supported by the teaching?
+- Does the narration distinguish creative interpretation from Scripture?
+- Is the ending consistent with the Gospel message?
+- Does the story encourage a faithful response rather than a worldly guarantee?
+- Is Jesus represented respectfully?
+
+A production that fails these checks should return to the story-development stage.
+
+Do not automatically approve a weak narrative merely because it includes a Bible verse or a cross.
+
+---
+
+# PART V — VIDEO STRUCTURE, DURATION, AND PACING
+
+## 15. VIDEO DURATION
+
+The reference video is approximately 46.5 seconds.
+
+All videos created by this application must be longer than the reference.
+
+Set the following rules:
+
+- Minimum final duration: 60 seconds.
+- Recommended default: 75–90 seconds.
+- Extended storytelling: 90–120 seconds.
+- Longer Bible stories and documentaries: configurable beyond 120 seconds.
+
+Never produce a 30-second video when a 75-second story has been requested.
+
+Never pad a video with meaningless repetition just to meet the duration.
+
+Use the additional time to improve the story, explain the Biblical context, develop its message, and strengthen its final lesson.
+
+The application must measure the actual rendered timeline, not simply count words or rely on estimated duration.
+
+## 16. DEFAULT 75–90 SECOND NARRATIVE STRUCTURE
+
+Use this as the recommended initial structure.
+
+### ACT 1 — THE HOOK AND HUMAN EXPERIENCE (0–15 seconds)
+
+0–5 seconds:
+- Strong opening statement.
+- Immediate visual identity.
+- One clear visual metaphor.
+
+5–10 seconds:
+- Introduce the human situation.
+- Establish the central problem.
+
+10–15 seconds:
+- Deepen the conflict.
+- Create curiosity about the Christian answer.
+
+### ACT 2 — THE BIBLICAL FOUNDATION (15–35 seconds)
+
+15–23 seconds:
+- Introduce the appropriate Biblical context.
+- Establish the relevant person, event, or teaching.
+
+23–35 seconds:
+- Reveal Jesus' role or teaching.
+- Establish the key truth that drives the story.
+
+### ACT 3 — THE TURNING POINT (35–55 seconds)
+
+35–45 seconds:
+- Build the emotional or intellectual turning point.
+
+45–55 seconds:
+- Show how the truth of Christ changes the meaning of the original situation.
+
+### ACT 4 — THE LIFE LESSON (55–75 seconds)
+
+55–65 seconds:
+- Translate the message into everyday life.
+- Provide a clear, practical realization.
+
+65–75 seconds:
+- Deliver the strongest statement of the story.
+- Prepare for the conclusion.
+
+### ACT 5 — THE FINAL MESSAGE (75–90 seconds)
+
+75–85 seconds:
+- Final powerful visual and narration.
+
+85–90 seconds:
+- Display the final message.
+- Show the Scripture reference.
+- Allow music and imagery to resolve naturally.
+
+Adjust these ranges when a specific story requires different pacing.
+
+The system must be capable of extending individual acts without creating empty filler.
+
+## 17. SCENE AND BEAT GRANULARITY
+
+Do not treat a 90-second video as only five static slides.
+
+Develop approximately:
+- 10–16 major scenes.
+- 18–28 individual visual beats.
+- 3–7 seconds per normal visual beat.
+- Longer holds for important messages.
+- Shorter transitions where appropriate.
+
+Some beats may share a scene and environment while changing only the composition, character action, text, or symbolic object.
+
+This produces the visual variety of the reference without requiring an entirely new background for every sentence.
+
+Every beat must have:
+- Start time.
+- End time.
+- Duration.
+- Narration alignment.
+- On-screen text.
+- Visual composition.
+- Character action.
+- Object animation.
+- Camera behavior.
+- Transition.
+- Audio cues.
+
+---
+
+# PART VI — SHOT DESIGN AND VISUAL CONTINUITY
+
+## 18. SHOT DESIGN ENGINE
+
+Create a library of reusable shot types.
+
+**Shot A — Statement shot**
+
+Large uppercase statement at the top.
+
+Small glowing human figure beneath it.
+
+Perspective floor and simple background.
+
+Used for strong declarations.
+
+**Shot B — Symbol construction shot**
+
+Introduce a meaningful graphic in the center.
+
+Animate it into existence using line drawing, scaling, or sequential object construction.
+
+**Shot C — Character comparison shot**
+
+Place two characters or objects in different positions or sizes.
+
+Use the visual contrast to communicate the message.
+
+**Shot D — Scale contrast shot**
+
+Show the small ordinary human figure next to an enormous symbolic object.
+
+Examples include a mountain, a giant, or a large obstacle.
+
+**Shot E — Pathway shot**
+
+Use stairs, roads, doors, or paths to communicate movement and decisions.
+
+**Shot F — Biblical event shot**
+
+Present an important Biblical scene through the selected visual language.
+
+Maintain historically appropriate clothing and environmental details.
+
+**Shot G — Scripture emphasis shot**
+
+Use a selected Scripture reference and carefully designed typography.
+
+Keep the verse readable.
+
+**Shot H — Emotional reflection shot**
+
+Use minimal movement, a simple character, and carefully timed narration.
+
+Allow the audience to process the message.
+
+**Shot I — Transformation shot**
+
+Show a visual object or composition changing from one state to another.
+
+Examples:
+- Darkness to light.
+- Broken to restored.
+- Closed to open.
+- Kneeling to standing.
+- Separated figures to reunited figures.
+
+**Shot J — Final cross shot**
+
+Use an intentional, dignified composition of the cross.
+
+The final image must be earned by the narrative.
+
+Do not use a cross as an automatic decorative ending regardless of the story.
+
+## 19. VISUAL CONTINUITY
+
+Build a persistent scene-continuity system.
+
+Maintain consistency in:
+- Background.
+- Horizon.
+- Floor grid.
+- Character proportions.
+- Character appearance.
+- Object dimensions.
+- Line thickness.
+- Glow strength.
+- Camera perspective.
+- Typography.
+- Color palette.
+
+If a scene follows another in the same environment, it should feel like the same visual world.
+
+If the environment changes, use a meaningful transition.
+
+Avoid random repositioning of elements between adjacent shots.
+
+Do not allow the ordinary human figure to change size, shape, or appearance without a narrative reason.
+
+---
+
+# PART VII — TYPOGRAPHY AND ON-SCREEN TEXT
+
+## 20. KINETIC TYPOGRAPHY SYSTEM
+
+Typography is one of the defining characteristics of the reference.
+
+Create a dedicated text-animation engine.
+
+The typography should be bold, highly readable, and integrated into the composition.
+
+Use uppercase for major narrative statements.
+
+Prefer clean sans-serif typefaces with strong weights.
+
+Support:
+- Extra-bold headline.
+- Bold secondary statement.
+- Regular supporting line.
+- Small letter-spaced Bible reference.
+- Minimal labels within illustrations.
+
+Use a consistent typographic hierarchy.
+
+Suggested default hierarchy for a 1920 × 1080 canvas:
+
+- Main headline: approximately 54–88 px.
+- Secondary statement: approximately 36–54 px.
+- Supporting labels: approximately 20–30 px.
+- Scripture reference: approximately 18–24 px.
+
+Adjust dimensions to the composition.
+
+### Text timing
+
+Text must appear with the narration.
+
+Do not display a long sentence all at once when it would be difficult to read.
+
+Split longer statements into meaningful visual phrases.
+
+Example:
+
+"YOU KEEP ASKING GOD"
+
+Then:
+
+"TO SHOW YOU THE WHOLE STAIRCASE."
+
+Then:
+
+"TAKE THE FIRST STEP."
+
+Each phrase should arrive at the appropriate point in the narration.
+
+### Text quality
+
+Use correct punctuation and spelling.
+
+Avoid unnecessary effects.
+
+Prevent overlap with characters and objects.
+
+Maintain safe margins.
+
+Ensure that every statement remains readable against the background.
+
+Do not display subtitles directly over the most important visual illustration unless the composition supports it.
+
+### Emphasis
+
+Select key words for subtle emphasis through:
+- Increased scale.
+- Brighter white.
+- Underlining.
+- Slight glow.
+- Controlled position change.
+
+Do not make every word flash or animate independently.
+
+---
+
+# PART VIII — AUDIO, VOICEOVER, AND SOUND DESIGN
+
+## 21. COMPLETE AUDIO PRODUCTION SYSTEM
+
+Every video should be planned as an audiovisual production.
+
+Audio must not be an afterthought.
+
+Implement separate audio tracks.
+
+Track 1 — Narration.
+
+Track 2 — Background music.
+
+Track 3 — Environmental ambience.
+
+Track 4 — Sound effects.
+
+Track 5 — Transition effects.
+
+Track 6 — Optional Scripture or dialogue performance.
+
+Allow each track to be independently controlled.
+
+## 22. VOICEOVER PRODUCTION
+
+Support professional voice generation when an available provider is configured and authorized.
+
+Voice characteristics:
+- Natural speech.
+- Clear pronunciation.
+- Appropriate emotional expression.
+- No robotic cadence.
+- No unnatural pauses.
+- No rushed narration.
+- No exaggerated dramatic delivery.
+
+The narration must match the emotional character of each story.
+
+Examples:
+
+A forgiveness story should feel thoughtful and reflective.
+
+A crucifixion story should feel solemn and respectful.
+
+A perseverance story can gradually become more encouraging.
+
+A warning about hypocrisy should feel direct and serious.
+
+A story about grace should feel compassionate and hopeful.
+
+Do not make every narration sound identical.
+
+### Narration synchronization
+
+Generate or obtain the voice track before final timing whenever practical.
+
+Use audio duration and speech boundaries to help establish scene timing.
+
+Allow the editor to adjust narration timing and scene cuts.
+
+Support:
+- Full narration regeneration.
+- Individual paragraph regeneration.
+- Voice selection.
+- Speed adjustment.
+- Volume control.
+- Silence trimming.
+- Manual narration upload.
+- Manual narration recording when supported.
+
+If voice generation is not available, preserve the narration script and allow audio import.
+
+Never claim that a voice track exists when only a text script has been generated.
+
+## 23. BACKGROUND MUSIC
+
+Create a contextual music-selection system.
+
+Supported moods:
+- Reflective piano.
+- Gentle ambient.
+- Hopeful cinematic.
+- Solemn orchestral.
+- Subtle tension.
+- Emotional strings.
+- Inspirational instrumental.
+- Peaceful atmosphere.
+
+Music must follow the emotional progression.
+
+Example:
+- Beginning: restrained atmospheric introduction.
+- Conflict: gradual musical development.
+- Biblical revelation: richer musical texture.
+- Turning point: emotional lift.
+- Conclusion: controlled resolution.
+
+Do not use constant maximum-volume cinematic music throughout the entire video.
+
+Use appropriately licensed or original music.
+
+Never use copyrighted music without authorization.
+
+## 24. SOUND EFFECT DESIGN
+
+Build a reusable SFX library and sound-event system.
+
+Examples:
+- Soft atmospheric wind.
+- Distant storm.
+- Subtle water movement.
+- Gentle impact.
+- Soft cinematic whoosh.
+- Light chime.
+- Low atmospheric rumble.
+- Object placement.
+- Chain movement.
+- Door opening.
+- Footsteps.
+- Subtle rising tonal texture.
+
+Every sound must be associated with a meaningful visual event.
+
+Avoid unnecessary SFX on every text animation.
+
+Sound design should enhance the viewing experience without becoming distracting.
+
+## 25. AUDIO MIXING
+
+Provide independent volume controls.
+
+Use sensible mixing targets and adjustable loudness.
+
+Ensure:
+- Dialogue remains clearly understandable.
+- Music sits behind the narration.
+- SFX do not overwhelm the voice.
+- Transitions do not cause sudden volume spikes.
+- The ending fades naturally.
+- No unwanted clipping occurs.
+
+Support audio normalization and appropriate final export encoding where available.
+
+---
+
+# PART IX — FULL APPLICATION EXPERIENCE
+
+## 26. APPLICATION DESIGN
+
+Create an aesthetically polished, dark-themed creative production studio.
+
+The interface should feel like a professional creative tool rather than a generic AI chatbot.
+
+Use a refined dark interface.
+
+Suggested visual identity:
+- Deep charcoal background.
+- Black panels.
+- Subtle borders.
+- Clean typography.
+- White primary controls.
+- Carefully selected secondary accent color.
+- Clear visual hierarchy.
+- Responsive layout.
+
+Avoid excessive gradients, colorful decorations, and unnecessary dashboard widgets.
+
+The application must be easy to operate.
+
+## 27. SCREEN 1 — PROJECT DASHBOARD
+
+Create a project dashboard.
+
+Display:
+- Application name.
+- New project button.
+- Recently created productions.
+- Saved projects.
+- Drafts.
+- Completed videos.
+- Rendering status.
+- Project duration.
+- Aspect ratio.
+- Export resolution.
+
+Allow users to reopen and continue previous projects.
+
+Include search, project renaming, duplication, and deletion.
+
+Use confirmation for destructive actions.
+
+## 28. SCREEN 2 — STORY CREATION
+
+Create a guided story brief.
+
+Input fields:
+
+**Story concept**
+
+Free-text description of the story to be created.
+
+**Central life lesson**
+
+The main realization viewers should take away.
+
+**Biblical passage**
+
+Optional user-selected reference.
+
+**Audience**
+
+Examples:
+- General Christian audience.
+- Young adults.
+- Teenagers.
+- New believers.
+- Mature Christians.
+- General social-media audience.
+
+**Tone**
+
+Allow combinations of:
+- Emotional.
+- Reflective.
+- Inspirational.
+- Serious.
+- Convicting.
+- Hopeful.
+- Peaceful.
+- Dramatic.
+- Educational.
+- Documentary.
+
+**Narrative format**
+
+Allow selection from all eight story formats.
+
+**Duration**
+
+- 60 seconds.
+- 75 seconds.
+- 90 seconds.
+- 120 seconds.
+- Custom duration.
+
+**Aspect ratio**
+
+- 16:9.
+- 9:16.
+- 1:1.
+
+**Visual style**
+
+- Reference-inspired monochrome motion graphics.
+- Cinematic Biblical illustration.
+- Minimalist symbolic storytelling.
+- Documentary visual storytelling.
+- Hybrid visual storytelling.
+
+The reference-inspired monochrome style must be the default.
+
+**Voiceover**
+
+Enabled or disabled.
+
+**Music**
+
+Automatic selection or manual selection.
+
+Include an optional advanced settings section.
+
+Provide a prominent GENERATE STORY button.
+
+## 29. SCREEN 3 — STORY DEVELOPMENT REVIEW
+
+Before animation begins, display the generated story.
+
+Show:
+- Proposed title.
+- Opening hook.
+- Central message.
+- Biblical foundation.
+- Story summary.
+- Narration.
+- Scripture references.
+- Estimated runtime.
+- Theological validation status.
+
+Allow users to edit any of these elements.
+
+Provide:
+- Regenerate hook.
+- Improve narration.
+- Adjust emotional tone.
+- Strengthen Biblical connection.
+- Expand story.
+- Shorten story.
+- Rewrite conclusion.
+
+Regenerating one section must not unexpectedly destroy the rest of the story.
+
+Maintain project versions and preserve the original draft.
+
+## 30. SCREEN 4 — STORYBOARD EDITOR
+
+This is one of the most important interfaces.
+
+Display the entire story as an ordered scene timeline.
+
+Each scene should have:
+- Scene number.
+- Scene title.
+- Duration.
+- Narration segment.
+- Text overlay.
+- Visual composition.
+- Character actions.
+- Objects.
+- Camera movement.
+- Sound effects.
+- Transition.
+- Scripture reference when applicable.
+
+Show a thumbnail or graphical preview of each scene.
+
+Allow users to:
+- Reorder scenes.
+- Edit scene duration.
+- Edit scene text.
+- Modify the visual description.
+- Replace a visual metaphor.
+- Change a character pose.
+- Change a camera movement.
+- Regenerate one scene.
+- Duplicate a scene.
+- Delete a scene.
+- Add a new scene.
+
+Maintain total runtime automatically.
+
+When scene order changes, update all dependent timeline timings.
+
+Do not regenerate unrelated scenes without permission.
+
+## 31. SCREEN 5 — VISUAL STYLE EDITOR
+
+Provide controls for:
+
+- Character design.
+- Character scale.
+- Illustration thickness.
+- Glow intensity.
+- Grid visibility.
+- Grid perspective.
+- Particle intensity.
+- Typography scale.
+- Text positioning.
+- Line animation speed.
+- Camera movement.
+- Background appearance.
+- Transition style.
+
+Allow selection of a unified style preset.
+
+Changing a style must update the affected scenes consistently.
+
+## 32. SCREEN 6 — AUDIO EDITOR
+
+Show the narration, music, ambience, and SFX tracks.
+
+Provide:
+- Track mute.
+- Volume.
+- Audio replacement.
+- Timing adjustment.
+- Fade-in.
+- Fade-out.
+- SFX repositioning.
+- Narration regeneration.
+- Voice selection.
+
+Show the audio waveform when technically supported.
+
+Allow the user to preview the video with audio.
+
+## 33. SCREEN 7 — FINAL PREVIEW AND EXPORT
+
+Provide an actual video player.
+
+Display:
+- Total duration.
+- Resolution.
+- Frame rate.
+- Aspect ratio.
+- Audio status.
+- Rendering status.
+- Output filename.
+
+Include functional:
+- Play.
+- Pause.
+- Scrub.
+- Restart.
+- Full-screen preview.
+- Export.
+
+The preview must show the actual scene renderer, not a static illustration pretending to be a video.
+
+The export button must start a real rendering operation.
+
+Provide rendering progress and meaningful error messages.
+
+---
+
+# PART X — VIDEO RENDERING ENGINE
+
+## 34. IMPLEMENT AN ACTUAL ANIMATION ENGINE
+
+Use the most appropriate architecture supported by the development environment.
+
+A React and TypeScript application is preferred.
+
+Use SVG, Canvas, CSS animation, Web Animations API, or an appropriate structured rendering framework.
+
+Keep the renderer modular.
+
+Create separate components for:
+- Background.
+- Perspective grid.
+- Particles.
+- Human characters.
+- Jesus and Biblical figures.
+- Symbolic objects.
+- Typography.
+- Light effects.
+- Camera transformations.
+- Transitions.
+- Audio playback and synchronization.
+
+Represent scenes through structured data rather than hardcoding every video into a single component.
+
+## 35. SCENE DATA MODEL
+
+Design a typed production schema.
+
+Each scene should contain, at minimum:
+
+- Unique scene ID.
+- Scene title.
+- Scene order.
+- Start time.
+- End time.
+- Duration.
+- Narrative purpose.
+- Narration text.
+- On-screen text.
+- Bible reference.
+- Background configuration.
+- Character definitions.
+- Object definitions.
+- Composition definition.
+- Camera configuration.
+- Animation instructions.
+- Transition configuration.
+- Audio events.
+- Rendering metadata.
+
+Every visual element must have enough information to be recreated deterministically.
+
+The same scene data must produce the same result when rendered again, except for intentionally randomized atmospheric effects.
+
+## 36. TIMELINE MANAGEMENT
+
+Build a timeline system with frame-accurate timing.
+
+At 30 FPS:
+- One second equals 30 frames.
+- 60 seconds equals 1,800 frames.
+- 75 seconds equals 2,250 frames.
+- 90 seconds equals 2,700 frames.
+
+Use integer frame calculations for actual rendering.
+
+Avoid floating-point timing inconsistencies that cause missing frames or scene overlap.
+
+Ensure:
+- No unintended blank frames.
+- No missing scene endings.
+- No unexpected jumps in character position.
+- No audio desynchronization.
+- No overlapping captions.
+- No unexpected black gaps.
+
+Calculate the total runtime from the final timeline.
+
+## 37. EXPORT REQUIREMENTS
+
+Production output must be genuine video.
+
+Required:
+- MP4 when supported.
+- H.264 video encoding when supported.
+- AAC audio encoding when supported.
+- 30 FPS default.
+- 1920 × 1080 minimum final-production resolution.
+- 4K output when supported.
+- Correct aspect ratio.
+- Proper audio-video synchronization.
+
+Support vertical 1080 × 1920 output.
+
+Support landscape 1920 × 1080 output.
+
+A low-resolution thumbnail or preview must never be represented as the final export.
+
+Do not silently upscale a low-quality generated asset and describe it as native 4K content.
+
+Use vector-based scene rendering wherever possible, allowing graphical elements to scale cleanly.
+
+### Rendering architecture
+
+Assess the actual capabilities available in the Google AI Studio Build environment.
+
+Choose the most reliable supported rendering strategy.
+
+Possible technologies include:
+- Browser rendering and frame capture.
+- Canvas and SVG composition.
+- WebCodecs.
+- MediaRecorder.
+- FFmpeg-based encoding where supported.
+- Server-side rendering where the environment permits it.
+
+Do not automatically assume that every library, binary, codec, or external service is available.
+
+Do not rely on a mock export function.
+
+If full MP4 export cannot be implemented in the current environment, identify the actual blocker and implement the strongest working alternative without misrepresenting the result.
+
+## 38. RENDERING PERFORMANCE
+
+The engine must handle:
+- Multiple scenes.
+- Many animated objects.
+- Consistent text rendering.
+- Smooth character movement.
+- Long video timelines.
+- Audio synchronization.
+- Export without unnecessary memory consumption.
+
+Avoid regenerating the entire application state whenever one scene changes.
+
+Support scene-level caching or reuse when practical.
+
+Optimize assets for the selected output resolution.
+
+---
+
+# PART XI — AI GENERATION AND APPLICATION ARCHITECTURE
+
+## 39. GEMINI INTEGRATION
+
+Use Gemini capabilities for appropriate creative and analytical tasks.
+
+The AI layer should support:
+
+1. Understanding the user's creative brief.
+2. Selecting a suitable narrative format.
+3. Researching and selecting relevant Biblical passages from verified available sources.
+4. Constructing the central message.
+5. Writing original narration.
+6. Building a timed storyboard.
+7. Generating visual descriptions.
+8. Selecting visual metaphors.
+9. Suggesting camera movements.
+10. Planning animation parameters.
+11. Selecting audio moods.
+12. Reviewing the final script for quality and consistency.
+
+AI-generated outputs must follow typed schemas.
+
+Do not pass uncontrolled natural-language output directly into the renderer.
+
+Validate scene data before rendering.
+
+If the AI generates invalid data, provide a repair or regeneration mechanism.
+
+## 40. SEPARATION OF RESPONSIBILITIES
+
+Use a modular architecture.
+
+Recommended modules:
+
+**Story Engine**
+Responsible for narrative structure, hooks, character arcs, and central messages.
+
+**Scripture Engine**
+Responsible for Scripture references, translation tracking, verification status, and theological checks.
+
+**Creative Director Engine**
+Responsible for selecting a visual direction, scene composition, visual metaphors, and pacing.
+
+**Storyboard Engine**
+Responsible for dividing the narrative into scenes and beats.
+
+**Animation Engine**
+Responsible for generating executable visual instructions.
+
+**Rendering Engine**
+Responsible for generating the final video.
+
+**Audio Engine**
+Responsible for narration, sound effects, music, timing, and mixing.
+
+**Project Manager**
+Responsible for saved projects, versions, and production status.
+
+**Quality Assurance Engine**
+Responsible for checking the script, scene sequence, timeline, visuals, audio, and output.
+
+Modules must have clearly defined responsibilities and interfaces.
+
+Do not create unnecessary complexity or separate services without a genuine technical reason.
+
+## 41. API AND SECURITY
+
+Keep API keys and secrets out of client-side source code.
+
+Use the appropriate secure server-side or environment-variable configuration.
+
+Never hardcode a private API key.
+
+Handle:
+- API failures.
+- Rate limits.
+- Missing configuration.
+- Invalid responses.
+- Generation interruptions.
+- Timeouts.
+- Unavailable providers.
+
+Provide meaningful recovery options.
+
+Do not silently discard user-created content when an API request fails.
+
+Avoid calling an external service when a local deterministic implementation can accomplish the task.
+
+Prioritize free or already-available services and avoid unnecessary recurring costs.
+
+Do not assume an AI image or video generation model is available simply because the application uses Gemini.
+
+The core reference-inspired motion-graphics renderer must operate without needing an external generative-video service.
+
+---
+
+# PART XII — STORY EXAMPLE AND REQUIRED PRODUCTION DEMONSTRATION
+
+## 42. DEFAULT DEMONSTRATION VIDEO
+
+Create a complete demonstration production when the application is first opened.
+
+The sample title:
+
+# WHEN THE STORM COMES, REMEMBER WHO IS WITH YOU
+
+**Central message**
+
+The presence of hardship does not mean Jesus has abandoned you. Faith is not the claim that storms will never come; it is learning to trust Christ amid uncertainty.
+
+**Biblical foundation**
+
+Mark 4:35–41 — Jesus calms the storm.
+
+**Format**
+
+Modern struggle connected to a Gospel event.
+
+**Visual style**
+
+Reference-inspired monochromatic minimalist motion graphics.
+
+**Target duration**
+
+Approximately 85 seconds.
+
+### SCENE 1 — 0:00–0:05
+
+Narration:
+
+"THE STORM DOESN'T MEAN JESUS HAS LEFT YOU."
+
+Visual:
+- Pure black background.
+- Tiny atmospheric particles.
+- Perspective floor gradually appears.
+- A small white human figure stands alone.
+- A subtle wave-like line begins moving behind the character.
+
+Typography:
+Large uppercase statement at the top.
+
+Animation:
+Gradual appearance with a controlled fade and slight scale movement.
+
+Audio:
+A restrained atmospheric sound begins.
+
+### SCENE 2 — 0:05–0:12
+
+Narration:
+
+"Sometimes life becomes so overwhelming that fear is the only thing you can see."
+
+Visual:
+- The ordinary character remains near the center.
+- Thin lines construct an approaching storm.
+- Waves gradually become larger.
+- The character looks toward the growing disturbance.
+
+Typography:
+
+"WHEN EVERYTHING FEELS OUT OF CONTROL."
+
+### SCENE 3 — 0:12–0:20
+
+Narration:
+
+"You pray. You wait. You wonder whether God can see what you're going through."
+
+Visual:
+- A simple kneeling character.
+- A small light ray appears above.
+- A question mark assembles from concentric geometric lines.
+- The background remains dark.
+
+Typography:
+
+"WHY DOES THE STORM KEEP COMING?"
+
+The visual must suggest uncertainty, not accuse the person of lacking faith.
+
+### SCENE 4 — 0:20–0:29
+
+Narration:
+
+"In Mark's Gospel, the disciples found themselves facing a storm on the sea."
+
+Visual:
+- Transition into a symbolic boat.
+- Three or four simplified human figures appear.
+- Waves move beneath the boat.
+- The storm develops around the scene.
+
+Typography:
+
+"MARK 4:35–41"
+
+### SCENE 5 — 0:29–0:39
+
+Narration:
+
+"They were afraid. And Jesus was there with them."
+
+Visual:
+- Introduce Jesus in a respectful, consistent visual representation.
+- Show Him in the boat.
+- Use a composition that visually distinguishes Him from the disciples.
+- The disciples look toward Him.
+
+Typography:
+
+"JESUS WAS IN THE BOAT."
+
+This is a central narrative moment. Do not rush it.
+
+### SCENE 6 — 0:39–0:49
+
+Narration:
+
+"They woke Him. And Jesus spoke to the wind and the sea."
+
+Visual:
+- The camera moves slightly closer.
+- Jesus rises or stands within the boat.
+- A controlled line animation represents His command.
+- The waves stop moving.
+- The composition becomes still.
+
+Typography:
+
+"THE WIND AND THE SEA OBEYED."
+
+Do not invent additional dialogue or present paraphrases as direct quotations.
+
+### SCENE 7 — 0:49–0:60
+
+Narration:
+
+"The storm was real. Their fear was real. But so was the authority of Jesus."
+
+Visual:
+- Contrast the enormous storm with the calm figure of Jesus.
+- The boat stabilizes.
+- The disciples remain visible.
+- The background gradually becomes peaceful.
+
+Typography:
+
+"THE STORM WAS REAL."
+
+"BUT SO WAS JESUS."
+
+### SCENE 8 — 1:00–1:10
+
+Narration:
+
+"And that's something worth remembering when your own life feels impossible to navigate."
+
+Visual:
+- Return to the modern human character.
+- A wave or storm symbol remains visible in the background.
+- A lighted path becomes visible.
+- The person begins moving forward.
+
+Typography:
+
+"YOUR CIRCUMSTANCES DO NOT DEFINE WHO CHRIST IS."
+
+### SCENE 9 — 1:10–1:20
+
+Narration:
+
+"Following Jesus doesn't mean you'll never face another storm. It means you don't have to build your hope on circumstances alone."
+
+Visual:
+- The character walks along the perspective grid.
+- The environment gradually opens.
+- The light remains subtle.
+
+Typography:
+
+"FAITH IS MORE THAN WHAT YOU CAN SEE."
+
+### SCENE 10 — 1:20–1:25
+
+Narration:
+
+"Remember who is with you. Remember who you are following. Keep your eyes on Jesus."
+
+Visual:
+- The character faces the cross.
+- The cross is constructed from fine white lines.
+- Rays gradually expand.
+- Final composition holds.
+
+Typography:
+
+"KEEP YOUR EYES ON JESUS."
+
+Display:
+
+MARK 4:35–41
+
+End with a clean fade-out and a natural musical resolution.
+
+This sample is a reference for the required level of storytelling, not a fixed template for all future productions.
+
+---
+
+# PART XIII — ADDITIONAL CREATIVE CAPABILITIES
+
+## 43. STYLE VARIATIONS
+
+The default style must match the supplied reference, but the application must be extensible.
+
+Allow future production styles:
+
+1. Minimalist monochromatic motion graphics.
+2. Cinematic Biblical illustration.
+3. Documentary-inspired storytelling.
+4. Symbolic Christian animation.
+5. Hybrid minimalist and cinematic storytelling.
+6. Historical Biblical narrative.
+7. Typography-driven Christian storytelling.
+
+The styles must be genuinely distinct.
+
+Do not merely change the background color and claim a new visual style.
+
+Each style should have its own:
+- Character treatment.
+- Composition system.
+- Typography.
+- Animation vocabulary.
+- Lighting system.
+- Camera language.
+- Transition behavior.
+
+Allow the user to combine compatible approaches.
+
+For example, a video may begin as minimalist motion graphics, transition into a Biblical illustration, and conclude with the reference-inspired typography system.
+
+Maintain visual coherence when mixing styles.
+
+## 44. SCENE-LEVEL CREATIVE INTELLIGENCE
+
+Different scenes may require different visual treatments.
+
+The application should decide whether a scene is best represented through:
+- A simple human character.
+- A symbolic object.
+- An illustrated Biblical event.
+- Typography alone.
+- A visual comparison.
+- A geometric diagram.
+- A sequence of actions.
+
+Do not automatically give every scene a character.
+
+Do not automatically display a Bible verse in every scene.
+
+Do not automatically use the cross in every composition.
+
+Make these creative decisions based on the actual story.
+
+## 45. REUSABLE ASSET LIBRARY
+
+Create an organized asset library containing:
+- Character poses.
+- Character animations.
+- Cross illustrations.
+- Geometric shapes.
+- Perspective grids.
+- Light-ray systems.
+- Symbolic objects.
+- Environment elements.
+- Typography presets.
+- Transitions.
+- Audio cues.
+
+Assets should be reusable across projects.
+
+Maintain a clear asset naming system.
+
+Avoid generating a separate duplicate asset whenever an existing one can be reused.
+
+## 46. EDITING INTELLIGENCE
+
+Implement targeted revisions.
+
+Examples:
+
+"Make this scene more emotional."
+
+"Replace the staircase with a different metaphor."
+
+"Make the Biblical event more prominent."
+
+"Slow down the final scene."
+
+"Make the text less crowded."
+
+"Give Jesus more visual importance in this sequence."
+
+"Make the narration more natural."
+
+"Add more context about the Biblical passage."
+
+"Make the conclusion stronger but don't change the Scripture meaning."
+
+The application must understand which project elements are affected.
+
+It should revise only the relevant sections, preserve existing approved work, and update dependent timings where necessary.
+
+---
+
+# PART XIV — QUALITY CONTROL AND AUTOMATED TESTING
+
+## 47. PRODUCTION QUALITY CHECKLIST
+
+Before approving any final video, perform checks.
+
+### Story checks
+- Does the story have one clear central idea?
+- Is the opening compelling?
+- Does the narrative progress logically?
+- Is Jesus central?
+- Is the turning point meaningful?
+- Is the lesson clear?
+- Does the ending feel earned?
+
+### Scripture checks
+- Are the references valid?
+- Are quotations accurate and identifiable?
+- Are paraphrases labeled?
+- Does the interpretation preserve context?
+- Are unsupported claims absent?
+
+### Visual checks
+- Is the visual language consistent?
+- Are the characters recognizable?
+- Are illustrations meaningful?
+- Is the typography readable?
+- Are compositions balanced?
+- Are transitions smooth?
+- Are visual metaphors relevant?
+- Are any elements accidentally overlapping?
+
+### Audio checks
+- Is narration complete?
+- Is the background music appropriate?
+- Are audio tracks synchronized?
+- Are volume levels appropriate?
+- Are there abrupt cuts?
+- Are there unwanted silences?
+
+### Rendering checks
+- Does actual duration meet the target?
+- Is the selected resolution correct?
+- Is the frame rate correct?
+- Is the aspect ratio correct?
+- Is the video playable?
+- Is the audio present?
+- Does the file open successfully?
+
+## 48. IMPLEMENT AUTOMATED VALIDATION
+
+Create tests for:
+
+- Story schema validation.
+- Scripture reference validation.
+- Character consistency.
+- Scene ordering.
+- Scene duration.
+- Frame-count calculation.
+- Timeline continuity.
+- Transition timing.
+- Typography boundaries.
+- Asset availability.
+- Narration alignment.
+- Audio track existence.
+- Audio-video synchronization.
+- Export file generation.
+- Project save and reload.
+- Recovery following generation failure.
+
+Test multiple aspect ratios.
+
+Test short and long projects.
+
+Test missing API configuration.
+
+Test unavailable audio-generation services.
+
+Do not consider a feature complete simply because its button is visible.
+
+## 49. ERROR HANDLING AND RECOVERY
+
+The application must handle:
+- Failed story generation.
+- Failed visual generation.
+- Invalid AI responses.
+- Incomplete scene data.
+- Audio generation failures.
+- Rendering failures.
+- Interrupted exports.
+- Unavailable external services.
+- Browser memory limitations.
+
+Save drafts and intermediate production state.
+
+Allow users to resume an interrupted project.
+
+A failed scene should not destroy the entire project.
+
+Display the actual error and offer a sensible recovery action.
+
+---
+
+# PART XV — IMPLEMENTATION PLAN AND DEFINITION OF DONE
+
+## 50. IMPLEMENT IN PHASES
+
+Do not attempt to create all features as one enormous unverified component.
+
+Build the project incrementally while maintaining a working application.
+
+### PHASE 1 — APPLICATION FOUNDATION
+
+Implement:
+- Project structure.
+- Main interface.
+- Navigation.
+- Project dashboard.
+- Story creation screen.
+- Project persistence.
+- Shared data schemas.
+
+### PHASE 2 — STORY AND SCRIPTURE ENGINE
+
+Implement:
+- Story concept processing.
+- Narrative structures.
+- Hook generation.
+- Christian life-lesson generation.
+- Scripture reference handling.
+- Narration generation.
+- Validation.
+
+### PHASE 3 — STORYBOARD ENGINE
+
+Implement:
+- Scene generation.
+- Beat generation.
+- Timing allocation.
+- Visual descriptions.
+- Narration alignment.
+- Storyboard editor.
+
+### PHASE 4 — REFERENCE-INSPIRED VISUAL ENGINE
+
+Implement:
+- Monochromatic environment.
+- Perspective grid.
+- Human character library.
+- Jesus and Biblical character library.
+- Symbolic objects.
+- Kinetic typography.
+- Animation systems.
+- Camera movement.
+- Transitions.
+
+### PHASE 5 — AUDIO ENGINE
+
+Implement:
+- Narration workflow.
+- Voice selection.
+- Audio import.
+- Background music.
+- Sound effects.
+- Audio controls.
+- Synchronization.
+
+### PHASE 6 — VIDEO RENDERING
+
+Implement:
+- Frame calculation.
+- Timeline execution.
+- Scene rendering.
+- Audio integration.
+- Actual video encoding.
+- Preview.
+- Export.
+
+### PHASE 7 — TESTING AND REFINEMENT
+
+Implement:
+- Functional testing.
+- Story quality checks.
+- Scripture checks.
+- Visual quality checks.
+- Audio synchronization checks.
+- Export testing.
+- Performance improvements.
+
+A phase is not considered finished merely because its interface exists.
+
+Verify actual behavior before moving on.
+
+## 51. DEVELOPMENT PRIORITIES
+
+Apply this priority order:
+
+**Priority 1:** Genuine, Christ-centered story generation with accurate Biblical foundations.
+
+**Priority 2:** A high-quality reference-inspired minimalist visual engine.
+
+**Priority 3:** Proper scene-by-scene storytelling and animation.
+
+**Priority 4:** Professional narration and sound design.
+
+**Priority 5:** Functional video preview and actual video export.
+
+**Priority 6:** Advanced editing, style variations, reusable assets, and additional features.
+
+Do not spend most of the implementation effort decorating the dashboard while the essential video-production capabilities remain unimplemented.
+
+## 52. DEFINITION OF DONE
+
+The first usable release is complete only when the following workflow functions:
+
+1. The user opens the application.
+2. The user creates a new project.
+3. The user enters a Christian story concept.
+4. The application generates a meaningful story centered on Jesus.
+5. The application supplies an appropriate Biblical foundation.
+6. The application creates a complete narration script.
+7. The application produces a scene-by-scene storyboard.
+8. The application produces actual animated visual scenes.
+9. The application synchronizes the visual scenes and narration.
+10. The application provides appropriate music and sound-effect functionality.
+11. The user previews the complete video.
+12. The user can make edits.
+13. The user renders the final video.
+14. The user receives a genuine playable video file.
+15. The user can save the project and return to it later.
+
+A storyboard alone does not satisfy the requirement.
+
+A collection of static images does not satisfy the requirement.
+
+A nonfunctional preview does not satisfy the requirement.
+
+A fake export button does not satisfy the requirement.
+
+If something cannot be implemented in the current environment, explain the actual limitation and complete the other functionality instead of pretending that it works.
+
+---
+
+# FINAL CREATIVE AND ENGINEERING DIRECTIVE
+
+I want to create something that communicates the Gospel and Biblical life lessons through the power of thoughtful visual storytelling.
+
+The supplied reference demonstrates how a simple human character, black background, symbolic imagery, strong typography, and carefully controlled animation can communicate a powerful message without needing complicated visuals.
+
+Preserve that creative philosophy.
+
+However, improve the storytelling depth, the composition system, the visual consistency, the animation quality, the narration, the sound design, the production workflow, and the final output quality.
+
+Every video must have a genuine purpose.
+
+Every scene must communicate something.
+
+Every visual metaphor must support the narrative.
+
+Every Bible passage must be handled responsibly.
+
+Every story must make Jesus Christ central.
+
+I want people to recognize themselves in the opening, become interested in the Biblical story, understand what Jesus teaches, and leave with a meaningful truth that influences how they live.
+
+This studio must be capable of creating completely different Christian stories without becoming repetitive.
+
+One production might explore forgiveness.
+
+Another might explore faith during hardship.
+
+Another might retell a parable.
+
+Another might tell the story of a person encountering the teachings of Jesus.
+
+Another might explore the meaning of the cross and resurrection.
+
+They should not all look, sound, or unfold identically.
+
+Use creative intelligence to determine the most appropriate narrative and visual direction for each production.
+
+**THE MOST IMPORTANT REQUIREMENT:**
+
+Do not build just a concept demonstration.
+
+Build the actual application, implement its core systems, test its functionality, and make the strongest complete working version that the available environment supports.
+
+Begin with the application foundation and proceed through the implementation phases. Continue beyond the initial interface until the story-generation, scene-generation, animation, preview, and export workflows have been implemented and verified.
+
+Do not claim that a phase is complete without evidence that its functionality works.
+
+The ultimate goal is a reusable, professional-quality, Christ-centered storytelling and video production studio.
+
+**JESUS CHRIST IS NOT A DECORATIVE ELEMENT OF THIS APPLICATION. HE IS THE CENTER OF ITS CREATIVE PURPOSE.**
